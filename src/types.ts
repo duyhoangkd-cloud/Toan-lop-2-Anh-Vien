@@ -103,6 +103,51 @@ export interface Solid3DVisual {
   objectHint?: string;
 }
 
+export interface ArrowChainVisual {
+  kind: 'arrow-chain';
+  start: number;
+  steps: { op: '+' | '-'; val: number }[];
+}
+
+export interface CalendarVisual {
+  kind: 'calendar';
+  month: number;
+  daysInMonth: number;
+  /** 0 = Thứ hai, 1 = Thứ ba, ..., 6 = Chủ nhật */
+  startWeekday: number;
+  highlightDay?: number;
+}
+
+export type ExamShapeFigureId =
+  | 'tri-rect-x'
+  | 'split-tri-6'
+  | 'trap-left-diag'
+  | 'inv-trap-diag'
+  | 'trap-segments-8'
+  | 'tri-cross-3'
+  | 'trap-right-tri'
+  | 'trap-mnp-collinear';
+
+export interface ExamShapeVisual {
+  kind: 'exam-shape';
+  figureId: ExamShapeFigureId;
+}
+
+export interface SegmentSumVisual {
+  kind: 'segment-sum';
+  labels: [string, string, string];
+  len1: number;
+  len2: number;
+  unit: 'cm' | 'dm';
+}
+
+export interface FlowerPuzzleVisual {
+  kind: 'flower-puzzle';
+  rose: number;
+  daisy: number;
+  sunflower: number;
+}
+
 export type MathVisualSpec =
   | ClockVisual
   | AngleVisual
@@ -113,7 +158,12 @@ export type MathVisualSpec =
   | PolylineVisual
   | Geometry2DVisual
   | ScaleVisual
-  | Solid3DVisual;
+  | Solid3DVisual
+  | ArrowChainVisual
+  | CalendarVisual
+  | ExamShapeVisual
+  | SegmentSumVisual
+  | FlowerPuzzleVisual;
 
 export interface SumDiffWalkthrough {
   kind: 'sum-diff';

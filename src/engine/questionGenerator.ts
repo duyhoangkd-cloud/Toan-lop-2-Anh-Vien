@@ -357,6 +357,272 @@ function genPlanet1(): MathQuestion[] {
     });
   }
 
+  // 7. Cấu tạo số đảo thứ tự (bẫy đọc kỹ: "... đơn vị và ... chục") — Đề 6 Câu 1
+  {
+    const tens = randInt(2, 9);
+    let ones = randInt(1, 9);
+    if (ones === tens) ones = tens === 9 ? 4 : tens + 1;
+    const ans = tens * 10 + ones;
+    const swapped = ones * 10 + tens;
+    const opts = Array.from(
+      new Set([
+        String(ans),
+        String(swapped),
+        String(tens * 10),
+        String(tens * 100 + ones * 10),
+      ])
+    );
+    while (opts.length < 4) opts.push(String(ans + opts.length));
+    list.push({
+      id: uid('p1-reverse-place'),
+      planetId: 'planet-1',
+      topicTag: 'Cấu tạo số (đọc kỹ hàng chục, đơn vị)',
+      type: 'mcq',
+      prompt: `Số gồm ${ones} đơn vị và ${tens} chục là số nào?`,
+      options: shuffle(opts),
+      answer: String(ans),
+      hint: `Cẩn thận nhé Ánh Viên! Chữ số hàng CHỤC viết trước (${tens}), chữ số hàng ĐƠN VỊ viết sau (${ones}).`,
+      explanation: `Số gồm ${tens} chục và ${ones} đơn vị viết là ${ans} (không phải ${swapped}).`,
+    });
+  }
+
+  // 8. Đọc số 2 chữ số (bẫy "lăm / năm / mốt") — Đề 3 Câu 2, Đề 8 Câu 1
+  {
+    const cases = [
+      { n: 25, correct: 'Hai mươi lăm', w1: 'Hai mươi năm', w2: 'Hai lăm', w3: 'Năm mươi hai' },
+      { n: 35, correct: 'Ba mươi lăm', w1: 'Ba mươi năm', w2: 'Ba lăm', w3: 'Năm mươi ba' },
+      { n: 45, correct: 'Bốn mươi lăm', w1: 'Bốn mươi năm', w2: 'Bốn lăm', w3: 'Năm mươi bốn' },
+      { n: 65, correct: 'Sáu mươi lăm', w1: 'Sáu mươi năm', w2: 'Sáu lăm', w3: 'Năm mươi sáu' },
+      { n: 75, correct: 'Bảy mươi lăm', w1: 'Bảy mươi năm', w2: 'Bảy lăm', w3: 'Năm mươi bảy' },
+      { n: 85, correct: 'Tám mươi lăm', w1: 'Tám mươi năm', w2: 'Tám lăm', w3: 'Năm mươi tám' },
+      { n: 95, correct: 'Chín mươi lăm', w1: 'Chín mươi năm', w2: 'Chín lăm', w3: 'Năm mươi chín' },
+      { n: 41, correct: 'Bốn mươi mốt', w1: 'Bốn mươi một', w2: 'Bốn một', w3: 'Mười bốn' },
+      { n: 61, correct: 'Sáu mươi mốt', w1: 'Sáu mươi một', w2: 'Sáu một', w3: 'Mười sáu' },
+      { n: 81, correct: 'Tám mươi mốt', w1: 'Tám mươi một', w2: 'Tám một', w3: 'Mười tám' },
+    ];
+    const picked = pick(cases);
+    list.push({
+      id: uid('p1-readnum'),
+      planetId: 'planet-1',
+      topicTag: 'Đọc, viết số có 2 chữ số',
+      type: 'mcq',
+      prompt: `Số ${picked.n} được đọc đúng là:`,
+      options: shuffle([picked.correct, picked.w1, picked.w2, picked.w3]),
+      answer: picked.correct,
+      hint:
+        picked.n % 10 === 5
+          ? 'Khi hàng đơn vị là 5 đứng sau tiếng "mươi", ta đọc là "lăm" (không đọc là "năm")!'
+          : 'Khi hàng đơn vị là 1 đứng sau tiếng "mươi", ta đọc là "mốt" (không đọc là "một")!',
+      explanation: `Cách đọc chuẩn của số ${picked.n} là "${picked.correct}".`,
+    });
+  }
+
+  // 9. Số đặc biệt có 2 chữ số & Số lẻ/chẵn liền trước — Đề 1, 4, 5, 8, 9
+  {
+    const oddSeed = pick([43, 53, 63, 75, 87, 93]);
+    const specials = [
+      {
+        prompt: 'Số liền trước của số tròn chục lớn nhất có hai chữ số là:',
+        ans: 89,
+        opts: ['89', '90', '91', '99'],
+        hint: 'Số tròn chục lớn nhất có hai chữ số là 90. Số liền trước của 90 là 90 − 1.',
+        exp: 'Số tròn chục lớn nhất có hai chữ số là 90. Số liền trước của 90 là 90 − 1 = 89.',
+      },
+      {
+        prompt: 'Số lớn nhất có hai chữ số khác nhau là:',
+        ans: 98,
+        opts: ['98', '99', '90', '100'],
+        hint: 'Hàng chục lớn nhất là 9; hàng đơn vị phải khác 9 nên lớn nhất là 8!',
+        exp: 'Số lớn nhất có hai chữ số là 99 nhưng hai chữ số giống nhau; số lớn nhất có hai chữ số khác nhau là 98.',
+      },
+      {
+        prompt: 'Số tròn chục lớn nhất có hai chữ số là:',
+        ans: 90,
+        opts: ['90', '98', '99', '100'],
+        hint: 'Số tròn chục có chữ số hàng đơn vị bằng 0 (10, 20, ..., 90).',
+        exp: 'Trong các số tròn chục có hai chữ số (10, 20, ..., 90), số lớn nhất là 90.',
+      },
+      {
+        prompt: `Số lẻ liền trước số ${oddSeed} là:`,
+        ans: oddSeed - 2,
+        opts: [
+          String(oddSeed - 2),
+          String(oddSeed - 1),
+          String(oddSeed + 1),
+          String(oddSeed + 2),
+        ],
+        hint: `Hai số lẻ liên tiếp hơn kém nhau 2 đơn vị! Ánh Viên lấy ${oddSeed} − 2 nhé.`,
+        exp: `Số ${oddSeed - 1} là số chẵn; số lẻ liền trước ${oddSeed} là ${oddSeed} − 2 = ${oddSeed - 2}.`,
+      },
+    ];
+    const sp = pick(specials);
+    list.push({
+      id: uid('p1-special'),
+      planetId: 'planet-1',
+      topicTag: 'Số lớn nhất, số tròn chục & số liền trước',
+      type: 'mcq',
+      prompt: sp.prompt,
+      options: shuffle(sp.opts),
+      answer: String(sp.ans),
+      hint: sp.hint,
+      explanation: sp.exp,
+    });
+  }
+
+  // 10. Sắp xếp 4 số theo thứ tự từ bé đến lớn / Tìm số lớn nhất — Đề 1, 2, 4
+  {
+    const setNums = new Set<number>();
+    while (setNums.size < 4) {
+      setNums.add(randInt(24, 98));
+    }
+    const raw = Array.from(setNums);
+    const sortedAsc = [...raw].sort((a, b) => a - b);
+    const askOrder = Math.random() < 0.6;
+    if (askOrder) {
+      const correct = sortedAsc.join(' ; ');
+      const wrong1 = [...sortedAsc].reverse().join(' ; ');
+      const wrong2 = [sortedAsc[0], sortedAsc[2], sortedAsc[1], sortedAsc[3]].join(' ; ');
+      const wrong3 = [sortedAsc[1], sortedAsc[0], sortedAsc[2], sortedAsc[3]].join(' ; ');
+      list.push({
+        id: uid('p1-order'),
+        planetId: 'planet-1',
+        topicTag: 'Sắp xếp thứ tự các số',
+        type: 'mcq',
+        prompt: `Các số ${raw.join(', ')} viết theo thứ tự từ bé đến lớn là:`,
+        options: shuffle([correct, wrong1, wrong2, wrong3]),
+        answer: correct,
+        hint: `So sánh chữ số hàng chục trước để chọn số bé nhất xếp đầu tiên (${sortedAsc[0]}), rồi xếp tăng dần!`,
+        explanation: `So sánh từng số ta có: ${sortedAsc.join(' < ')}. Vậy thứ tự từ bé đến lớn là: ${correct}.`,
+      });
+    } else {
+      const maxVal = sortedAsc[3];
+      list.push({
+        id: uid('p1-max4'),
+        planetId: 'planet-1',
+        topicTag: 'So sánh và tìm số lớn nhất',
+        type: 'mcq',
+        prompt: `Số lớn nhất trong dãy số ${raw.join(', ')} là:`,
+        options: shuffle(raw.map(String)),
+        answer: String(maxVal),
+        hint: 'So sánh chữ số hàng chục trước; nếu hàng chục bằng nhau thì so chữ số hàng đơn vị.',
+        explanation: `Trong các số ${raw.join(', ')}, số lớn nhất là ${maxVal}.`,
+      });
+    }
+  }
+
+  // 11. Dãy số có quy luật (tìm 2 số tiếp theo) — Đề 2 Câu 4
+  {
+    const start = randInt(2, 9);
+    const step = pick([3, 4, 5, 6]);
+    const seq = [0, 1, 2, 3, 4].map((i) => start + i * step);
+    const n1 = start + 5 * step;
+    const n2 = start + 6 * step;
+    const correct = `${n1} ; ${n2}`;
+    const opts = shuffle([
+      correct,
+      `${n1 - 1} ; ${n2 - 1}`,
+      `${n1 + 1} ; ${n2 + 2}`,
+      `${n1 - 2} ; ${n2}`,
+    ]);
+    list.push({
+      id: uid('p1-pattern'),
+      planetId: 'planet-1',
+      topicTag: 'Dãy số có quy luật',
+      type: 'mcq',
+      prompt: `Cho dãy số:  ${seq.join(' ; ')} ; ... ; ...\nHai số tiếp theo trong dãy là:`,
+      options: opts,
+      answer: correct,
+      hint: `Tìm khoảng cách giữa hai số liên tiếp: ${seq[1]} − ${seq[0]} = ${step}. Vậy mỗi số tiếp theo đều cộng thêm ${step}!`,
+      explanation: `Quy luật: mỗi số đứng sau lớn hơn số đứng trước ${step} đơn vị. Ta có ${seq[4]} + ${step} = ${n1} và ${n1} + ${step} = ${n2}.`,
+    });
+  }
+
+  // 12. Tìm hiệu của các số đặc biệt (tư duy cuối đề) — Đề 2, 4, 6
+  {
+    const mid = randInt(34, 88);
+    const cases = [
+      {
+        prompt: 'Tìm hiệu của số tròn chục lớn nhất có 2 chữ số và số nhỏ nhất có 2 chữ số giống nhau.',
+        ans: 79,
+        hint: 'Số tròn chục lớn nhất có 2 chữ số là 90; số nhỏ nhất có 2 chữ số giống nhau là 11. Tính 90 − 11!',
+        exp: 'Số tròn chục lớn nhất có 2 chữ số là 90. Số nhỏ nhất có 2 chữ số giống nhau là 11. Hiệu là: 90 − 11 = 79.',
+      },
+      {
+        prompt: `Tìm hiệu của ${mid} và số tròn chục nhỏ nhất có hai chữ số.`,
+        ans: mid - 10,
+        hint: `Số tròn chục nhỏ nhất có hai chữ số là 10. Ánh Viên tính ${mid} − 10 nhé!`,
+        exp: `Số tròn chục nhỏ nhất có hai chữ số là 10. Hiệu là: ${mid} − 10 = ${mid - 10}.`,
+      },
+      {
+        prompt: 'Tìm hiệu của số lớn nhất có hai chữ số và số lớn nhất có một chữ số.',
+        ans: 90,
+        hint: 'Số lớn nhất có hai chữ số là 99; số lớn nhất có một chữ số là 9. Tính 99 − 9!',
+        exp: 'Số lớn nhất có hai chữ số là 99, số lớn nhất có một chữ số là 9. Hiệu là: 99 − 9 = 90.',
+      },
+    ];
+    const c = pick(cases);
+    list.push({
+      id: uid('p1-special-diff'),
+      planetId: 'planet-1',
+      topicTag: 'Toán tư duy về số đặc biệt',
+      type: 'input',
+      prompt: c.prompt,
+      answer: String(c.ans),
+      hint: c.hint,
+      explanation: c.exp,
+    });
+  }
+
+  // 13. Tư duy nâng cao: Tăng/giảm hiệu, tổng hoặc tìm số ẩn — Đề 3, 5, 9
+  {
+    const mode = pick(['diff-drop', 'sum-shift', 'same-digits'] as const);
+    if (mode === 'diff-drop') {
+      const eff = randInt(46, 86);
+      const drop = randInt(5, 14);
+      const ans = eff - drop;
+      list.push({
+        id: uid('p1-logic'),
+        planetId: 'planet-1',
+        topicTag: 'Toán tư duy nâng cao (tăng giảm tổng, hiệu)',
+        type: 'input',
+        prompt: `Hiệu của hai số bằng ${eff}. Nếu giữ nguyên số trừ và bớt số bị trừ đi ${drop} đơn vị thì hiệu mới bằng bao nhiêu?`,
+        answer: String(ans),
+        hint: `Trong phép trừ, giữ nguyên số trừ và bớt số bị trừ đi ${drop} đơn vị thì hiệu cũng giảm đi ${drop} đơn vị!`,
+        explanation: `Khi giữ nguyên số trừ và bớt số bị trừ đi ${drop} đơn vị thì hiệu giảm đi ${drop} đơn vị. Hiệu mới là: ${eff} − ${drop} = ${ans}.`,
+      });
+    } else if (mode === 'sum-shift') {
+      const addBig = randInt(12, 22);
+      const subSmall = randInt(4, 9);
+      const newSum = randInt(58, 86);
+      const ans = newSum - addBig + subSmall;
+      list.push({
+        id: uid('p1-logic'),
+        planetId: 'planet-1',
+        topicTag: 'Toán tư duy nâng cao (tăng giảm tổng, hiệu)',
+        type: 'input',
+        prompt: `Sau khi thêm vào số lớn ${addBig} đơn vị và bớt ở số bé đi ${subSmall} đơn vị thì tổng hai số bằng ${newSum}. Tìm tổng hai số ban đầu.`,
+        answer: String(ans),
+        hint: `Làm ngược lại từ tổng mới ${newSum}: bớt đi ${addBig} vừa thêm, rồi cộng trả lại ${subSmall} vừa bớt!`,
+        explanation: `Tổng ban đầu của hai số là: ${newSum} − ${addBig} + ${subSmall} = ${ans}.`,
+      });
+    } else {
+      const d = pick([7, 8, 9]);
+      const target = d * 11;
+      const addend = randInt(22, 48);
+      const ans = target - addend;
+      list.push({
+        id: uid('p1-logic'),
+        planetId: 'planet-1',
+        topicTag: 'Toán tư duy nâng cao (tăng giảm tổng, hiệu)',
+        type: 'input',
+        prompt: `Tìm một số biết rằng lấy số đó cộng với ${addend} thì được số có hai chữ số giống nhau mà tổng hai chữ số đó bằng ${d * 2}.`,
+        answer: String(ans),
+        hint: `Hai chữ số giống nhau có tổng bằng ${d * 2} là ${d} và ${d} → số đó là ${target}. Sau đó tính ${target} − ${addend}!`,
+        explanation: `Vì ${d} + ${d} = ${d * 2} nên số có hai chữ số giống nhau đó là ${target}. Số cần tìm là: ${target} − ${addend} = ${ans}.`,
+      });
+    }
+  }
+
   return shuffle(list);
 }
 
@@ -607,6 +873,185 @@ function genPlanet2(): MathQuestion[] {
     });
   }
 
+  // 7. Tìm X trong phép cộng (x + a = b hoặc a + x = b) — Đề 2, 8, 10
+  {
+    const x = randInt(18, 56);
+    const a = randInt(16, 95 - x);
+    const sum = x + a;
+    const xFirst = Math.random() < 0.5;
+    list.push({
+      id: uid('p2-findx-add'),
+      planetId: 'planet-2',
+      topicTag: 'Tìm X (số hạng chưa biết)',
+      type: 'input',
+      prompt: `Tìm giá trị của x biết:  ${xFirst ? `x + ${a} = ${sum}` : `${a} + x = ${sum}`}`,
+      answer: String(x),
+      hint: `Muốn tìm số hạng chưa biết, Ánh Viên lấy tổng trừ đi số hạng kia: ${sum} − ${a}!`,
+      explanation: `Ta có x = ${sum} − ${a} = ${x}.`,
+      walkthrough: {
+        kind: 'vertical-calc',
+        op: '-',
+        topNum: sum,
+        bottomNum: a,
+        result: x,
+      },
+    });
+  }
+
+  // 8. Tìm X trong phép trừ (x − a = b hoặc a − x = b, kể cả 100 − x = b) — Đề 8, 9, 10
+  {
+    const mode = pick(['find-minuend', 'find-subtrahend', 'find-100'] as const);
+    if (mode === 'find-minuend') {
+      const sub = randInt(17, 45);
+      const diff = randInt(18, 96 - sub);
+      const x = sub + diff;
+      list.push({
+        id: uid('p2-findx-sub'),
+        planetId: 'planet-2',
+        topicTag: 'Tìm X (số bị trừ, số trừ)',
+        type: 'mcq',
+        prompt: `Cho x − ${sub} = ${diff}. Giá trị của x là:`,
+        options: makeNumericDistractors(x, [-10, -1, 1, 10, diff - sub > 0 ? -(sub * 2) : 2], 1),
+        answer: String(x),
+        hint: `Muốn tìm số bị trừ x, Ánh Viên lấy hiệu cộng với số trừ: ${diff} + ${sub}!`,
+        explanation: `x = ${diff} + ${sub} = ${x}.`,
+        walkthrough: {
+          kind: 'vertical-calc',
+          op: '+',
+          topNum: diff,
+          bottomNum: sub,
+          result: x,
+        },
+      });
+    } else if (mode === 'find-subtrahend') {
+      const minuend = randInt(62, 98);
+      const diff = randInt(17, minuend - 22);
+      const x = minuend - diff;
+      list.push({
+        id: uid('p2-findx-sub'),
+        planetId: 'planet-2',
+        topicTag: 'Tìm X (số bị trừ, số trừ)',
+        type: 'input',
+        prompt: `Tìm giá trị của x biết:  ${minuend} − x = ${diff}`,
+        answer: String(x),
+        hint: `Muốn tìm số trừ x, Ánh Viên lấy số bị trừ trừ đi hiệu: ${minuend} − ${diff}!`,
+        explanation: `x = ${minuend} − ${diff} = ${x}.`,
+      });
+    } else {
+      const diff = randInt(23, 68);
+      const x = 100 - diff;
+      list.push({
+        id: uid('p2-findx-sub'),
+        planetId: 'planet-2',
+        topicTag: 'Tìm X (số bị trừ, số trừ)',
+        type: 'input',
+        prompt: `Tìm giá trị của x biết:  100 − x = ${diff}`,
+        answer: String(x),
+        hint: `Muốn tìm số trừ x, ta lấy 100 trừ đi hiệu: 100 − ${diff}!`,
+        explanation: `x = 100 − ${diff} = ${x}.`,
+      });
+    }
+  }
+
+  // 9. Điền 2 ô trống nối tiếp: a + b = [ ? ] = c + [ ? ] — Đề 5 Câu 5
+  {
+    const target = pick([50, 60, 70, 80]);
+    const a = randInt(16, target - 16);
+    const b = target - a;
+    let c = randInt(14, target - 14);
+    if (c === a || c === b) c += 3;
+    const d = target - c;
+    const correct = `${target} và ${d}`;
+    const opts = shuffle([
+      correct,
+      `${target - 10} và ${d}`,
+      `${target} và ${d + 10}`,
+      `${target - 10} và ${Math.max(4, d - 10)}`,
+    ]);
+    list.push({
+      id: uid('p2-two-box'),
+      planetId: 'planet-2',
+      topicTag: 'Điền số vào ô trống (hai vế bằng nhau)',
+      type: 'mcq',
+      prompt: `Hai số thích hợp điền lần lượt vào hai ô trống dưới đây là:\n${a} + ${b} = [ ? ] = ${c} + [ ? ]`,
+      options: opts,
+      answer: correct,
+      hint: `Tính ô thứ nhất trước: ${a} + ${b} = ${target}. Sau đó tìm ô thứ hai bằng cách lấy ${target} − ${c}!`,
+      explanation: `Ta có ${a} + ${b} = ${target}. Ô thứ hai là ${target} − ${c} = ${d}. Vậy điền ${correct}.`,
+    });
+  }
+
+  // 10. Bài toán ngược: Lúc đầu có bao nhiêu (có "ba chục / hai chục") hoặc Đã rời bến — Đề 3 Câu 4, Đề 6 Câu 3
+  {
+    const isInitial = Math.random() < 0.5;
+    if (isInitial) {
+      const tensWord = pick([
+        { word: 'hai chục', val: 20 },
+        { word: 'ba chục', val: 30 },
+        { word: 'bốn chục', val: 40 },
+      ]);
+      const given = randInt(12, 26);
+      const ans = tensWord.val + given;
+      list.push({
+        id: uid('p2-reverse-word'),
+        planetId: 'planet-2',
+        topicTag: 'Bài toán ngược (tìm số lúc đầu / đã bớt)',
+        type: 'mcq',
+        prompt: `Lan cho Thu ${given} viên phấn thì Lan còn lại ${tensWord.word} viên phấn. Hỏi lúc đầu Lan có bao nhiêu viên phấn?`,
+        options: makeUnitDistractors(ans, 'viên', [-10, 10, -(given * 2) < 0 ? -12 : 12, 2], 12),
+        answer: `${ans} viên`,
+        hint: `Nhớ đổi "${tensWord.word} = ${tensWord.val}". Muốn tìm số lúc đầu, cộng số còn lại và số đã cho: ${tensWord.val} + ${given}!`,
+        explanation: `Đổi ${tensWord.word} = ${tensWord.val}. Lúc đầu Lan có số viên phấn là: ${tensWord.val} + ${given} = ${ans} (viên).`,
+      });
+    } else {
+      const total = randInt(54, 85);
+      const left = randInt(24, total - 17);
+      const gone = total - left;
+      list.push({
+        id: uid('p2-reverse-word'),
+        planetId: 'planet-2',
+        topicTag: 'Bài toán ngược (tìm số lúc đầu / đã bớt)',
+        type: 'input',
+        prompt: `Một bến xe có ${total} ô tô. Sau khi một số ô tô rời bến, trong bến còn lại ${left} ô tô. Hỏi có bao nhiêu ô tô đã rời bến?`,
+        answer: String(gone),
+        inputUnit: 'ô tô',
+        hint: `Số ô tô đã rời bến = Số ô tô lúc đầu − Số ô tô còn lại (${total} − ${left}).`,
+        explanation: `Số ô tô đã rời bến là: ${total} − ${left} = ${gone} (ô tô).`,
+        walkthrough: {
+          kind: 'vertical-calc',
+          op: '-',
+          topNum: total,
+          bottomNum: left,
+          result: gone,
+        },
+      });
+    }
+  }
+
+  // 11. Đố vui tư duy hình bông hoa — Đề 2 Tự luận Câu 3
+  {
+    const rose = pick([6, 8, 10, 12]);
+    const daisy = pick([5, 6, 7]);
+    const sunflower = daisy >= 6 ? pick([1, 2]) : 2;
+    const ans = sunflower + rose + daisy;
+    list.push({
+      id: uid('p2-flower'),
+      planetId: 'planet-2',
+      topicTag: 'Đố vui tư duy tìm giá trị hình vẽ',
+      type: 'input',
+      prompt: 'Quan sát các phép tính bông hoa dưới đây. Số thích hợp điền vào dấu ? là bao nhiêu?',
+      answer: String(ans),
+      hint: `Dòng 1: 3 bông hồng bằng ${rose * 3} → 1 bông hồng = ${rose}. Dòng 2 tìm 1 bông hoa tím = ${daisy}. Dòng 3 chú ý có 2 bông hướng dương nên 1 bông = ${sunflower}!`,
+      explanation: `Bông hoa hồng = ${rose}; bông hoa tím = ${daisy}; 2 bông hoa vàng = ${sunflower * 2} nên 1 bông hoa vàng = ${sunflower}. Vậy dấu ? là: ${sunflower} + ${rose} + ${daisy} = ${ans}.`,
+      visual: {
+        kind: 'flower-puzzle',
+        rose,
+        daisy,
+        sunflower,
+      },
+    });
+  }
+
   return shuffle(list);
 }
 
@@ -804,6 +1249,213 @@ function genPlanet3(): MathQuestion[] {
       hint: `Nhớ kỹ: kg đo cân nặng (khối lượng), còn l đo lượng nước/sữa (dung tích).`,
       explanation: st.exp,
     });
+  }
+
+  // 7. Cộng 3 số đo kg / lít (ghép tròn chục thuận tiện) — Đề 7 Câu 2
+  {
+    const unit = pick(['kg', 'lít'] as const);
+    const a = pick([14, 16, 23, 24, 27, 32, 34]);
+    const b = randInt(4, 9);
+    const c = (a % 10 === 4 ? 26 : a % 10 === 6 ? 24 : a % 10 === 3 ? 27 : a % 10 === 7 ? 23 : 28);
+    const ans = a + b + c;
+    list.push({
+      id: uid('p3-sum3'),
+      planetId: 'planet-3',
+      topicTag: 'Tính tổng 3 số đo kg, lít',
+      type: 'mcq',
+      prompt: `Số thích hợp điền vào chỗ chấm:  ${a} ${unit} + ${b} ${unit} + ${c} ${unit} = ...... ${unit}`,
+      options: makeUnitDistractors(ans, unit, [-10, -5, 5, 10], 20),
+      answer: `${ans} ${unit}`,
+      hint: `Mẹo tính nhanh: ghép ${a} + ${c} = ${a + c} (tròn chục), rồi cộng thêm ${b}!`,
+      explanation: `Ta có: ${a} + ${c} = ${a + c}, sau đó ${a + c} + ${b} = ${ans} (${unit}).`,
+    });
+  }
+
+  // 8. Đổi & Cộng đơn vị độ dài dm, cm (bẫy đổi đơn vị!) — Đề 1, 3, 10
+  {
+    const mode = pick(['dm-to-cm', 'dm-plus-cm', 'dm-plus-dm'] as const);
+    if (mode === 'dm-to-cm') {
+      const dm = randInt(3, 9);
+      const ans = dm * 10;
+      list.push({
+        id: uid('p3-dmcm'),
+        planetId: 'planet-3',
+        topicTag: 'Đổi & tính đơn vị đề-xi-mét (dm), xăng-ti-mét (cm)',
+        type: 'mcq',
+        prompt: `Số thích hợp điền vào chỗ chấm:  ${dm} dm = ...... cm`,
+        options: shuffle([String(ans), String(dm), String(Math.max(10, ans - 20)), String(ans - 10)]),
+        answer: String(ans),
+        hint: `Nhớ công thức vàng: 1 dm = 10 cm → ${dm} dm = ${dm}0 cm!`,
+        explanation: `Vì 1 dm = 10 cm nên ${dm} dm = ${ans} cm.`,
+      });
+    } else if (mode === 'dm-plus-cm') {
+      const dm = randInt(2, 6);
+      const cm = randInt(14, 38);
+      const ans = dm * 10 + cm;
+      const trapAdd = dm + cm;
+      list.push({
+        id: uid('p3-dmcm'),
+        planetId: 'planet-3',
+        topicTag: 'Đổi & tính đơn vị đề-xi-mét (dm), xăng-ti-mét (cm)',
+        type: 'mcq',
+        prompt: `Kết quả đúng của phép tính  ${dm} dm + ${cm} cm  là:`,
+        options: shuffle([
+          `${ans} cm`,
+          `${ans}`,
+          `${trapAdd} cm`,
+          `${trapAdd} dm`,
+        ]),
+        answer: `${ans} cm`,
+        hint: `Phải đổi cùng đơn vị trước nhé Ánh Viên! Đổi ${dm} dm = ${dm * 10} cm, rồi cộng ${cm} cm và ghi đủ đơn vị "cm"!`,
+        explanation: `Đổi ${dm} dm = ${dm * 10} cm. Khi đó ${dm * 10} cm + ${cm} cm = ${ans} cm.`,
+      });
+    } else {
+      const a = randInt(22, 48);
+      const b = randInt(16, 95 - a);
+      const ans = a + b;
+      list.push({
+        id: uid('p3-dmcm'),
+        planetId: 'planet-3',
+        topicTag: 'Đổi & tính đơn vị đề-xi-mét (dm), xăng-ti-mét (cm)',
+        type: 'input',
+        prompt: `Tính:  ${a} dm + ${b} dm = ? dm`,
+        answer: String(ans),
+        inputUnit: 'dm',
+        hint: `Hai số đo đã cùng đơn vị dm rồi, Ánh Viên đặt tính cộng ${a} + ${b} nhé!`,
+        explanation: `${a} dm + ${b} dm = ${ans} dm.`,
+      });
+    }
+  }
+
+  // 9. Ước lượng độ dài thực tế theo dm / cm — Đề 7 Câu 5
+  {
+    const est = pick([
+      {
+        prompt: 'Chiếc bàn học sinh của em dài khoảng bao nhiêu đề-xi-mét?',
+        correct: '11 dm',
+        opts: ['11 dm', '30 dm', '2 dm', '100 dm'],
+        hint: '1 dm = 10 cm. Chiếc bàn học dài hơn 1 mét một chút (khoảng 110 cm = 11 dm).',
+        exp: 'Chiếc bàn học sinh dài khoảng 110 cm, tức là khoảng 11 dm.',
+      },
+      {
+        prompt: 'Chiếc bút chì mới của Ánh Viên dài khoảng bao nhiêu?',
+        correct: '18 cm',
+        opts: ['18 cm', '18 dm', '2 cm', '90 cm'],
+        hint: 'Bút chì ngắn hơn thước kẻ 20 cm một chút nên tính bằng xăng-ti-mét (cm)!',
+        exp: 'Chiếc bút chì dài khoảng 18 cm (nếu 18 dm thì dài gần 2 mét lận!).',
+      },
+      {
+        prompt: 'Một gang tay của học sinh lớp 2 dài khoảng bao nhiêu?',
+        correct: '1 dm',
+        opts: ['1 dm', '1 cm', '10 dm', '50 cm'],
+        hint: 'Một gang tay bé khoảng 10 cm, mà 10 cm bằng 1 dm!',
+        exp: 'Một gang tay học sinh lớp 2 dài khoảng 10 cm, tức là khoảng 1 dm.',
+      },
+    ]);
+    list.push({
+      id: uid('p3-est'),
+      planetId: 'planet-3',
+      topicTag: 'Ước lượng độ dài thực tế (cm, dm)',
+      type: 'mcq',
+      prompt: est.prompt,
+      options: shuffle(est.opts),
+      answer: est.correct,
+      hint: est.hint,
+      explanation: est.exp,
+    });
+  }
+
+  // 10. Bài toán bẫy ngược "Bao gạo nhẹ hơn bao ngô" — Đề 7 Câu 3, Đề 10 Câu 8
+  {
+    const rice = randInt(34, 58);
+    const diff = randInt(7, 19);
+    const corn = rice + diff;
+    const isTrap = Math.random() < 0.65;
+    if (isTrap) {
+      list.push({
+        id: uid('p3-trap-weight'),
+        planetId: 'planet-3',
+        topicTag: 'Bài toán nặng hơn, nhẹ hơn (đọc kỹ đề)',
+        type: 'input',
+        prompt: `Bao gạo cân nặng ${rice} kg. Bao gạo nhẹ hơn bao ngô ${diff} kg. Hỏi bao ngô cân nặng bao nhiêu ki-lô-gam?`,
+        answer: String(corn),
+        inputUnit: 'kg',
+        hint: `Cẩn thận nhé Ánh Viên! "Bao gạo nhẹ hơn bao ngô" có nghĩa là bao ngô NẶNG HƠN bao gạo ${diff} kg → làm phép CỘNG!`,
+        explanation: `Vì bao gạo nhẹ hơn bao ngô ${diff} kg nên bao ngô nặng hơn bao gạo ${diff} kg. Cân nặng bao ngô là: ${rice} + ${diff} = ${corn} (kg).`,
+        walkthrough: {
+          kind: 'more-less',
+          mode: 'more',
+          knownLabel: 'Bao gạo',
+          targetLabel: 'Bao ngô',
+          knownValue: rice,
+          diffValue: diff,
+          result: corn,
+          unit: 'kg',
+        },
+      });
+    } else {
+      list.push({
+        id: uid('p3-trap-weight'),
+        planetId: 'planet-3',
+        topicTag: 'Bài toán nặng hơn, nhẹ hơn (đọc kỹ đề)',
+        type: 'mcq',
+        prompt: `Bao ngô cân nặng ${rice} kg, bao thóc nặng hơn bao ngô ${diff} kg. Hỏi bao thóc cân nặng bao nhiêu ki-lô-gam?`,
+        options: makeUnitDistractors(corn, 'kg', [-10, -1, 10, -(diff * 2)], 12),
+        answer: `${corn} kg`,
+        hint: `Bao thóc nặng hơn bao ngô ${diff} kg nên Ánh Viên lấy ${rice} + ${diff}!`,
+        explanation: `Cân nặng của bao thóc là: ${rice} + ${diff} = ${corn} (kg).`,
+      });
+    }
+  }
+
+  // 11. Bài toán lời văn kg / lít có nhớ phạm vi 100 — Đề 3, 7, 8
+  {
+    const scenario = pick(['mom-kid', 'milk-sum', 'rice-sell'] as const);
+    if (scenario === 'mom-kid') {
+      const mom = randInt(52, 64);
+      const less = randInt(24, 34);
+      const kid = mom - less;
+      list.push({
+        id: uid('p3-word100'),
+        planetId: 'planet-3',
+        topicTag: 'Giải toán lời văn kg, lít (phạm vi 100)',
+        type: 'input',
+        prompt: `Mẹ cân nặng ${mom} kg, Minh nhẹ hơn mẹ ${less} kg. Hỏi Minh cân nặng bao nhiêu ki-lô-gam?`,
+        answer: String(kid),
+        inputUnit: 'kg',
+        hint: `Minh nhẹ hơn mẹ ${less} kg nên ta làm phép TRỪ: ${mom} − ${less}.`,
+        explanation: `Cân nặng của Minh là: ${mom} − ${less} = ${kid} (kg).`,
+      });
+    } else if (scenario === 'milk-sum') {
+      const a = randInt(44, 67);
+      const b = 100 - a;
+      list.push({
+        id: uid('p3-word100'),
+        planetId: 'planet-3',
+        topicTag: 'Giải toán lời văn kg, lít (phạm vi 100)',
+        type: 'mcq',
+        prompt: `Mẹ vắt được ${a} lít sữa bò, chị vắt được ${b} lít sữa bò. Hỏi cả mẹ và chị vắt được bao nhiêu lít sữa bò?`,
+        options: makeUnitDistractors(100, 'lít', [-10, -20, -66, -56], 20),
+        answer: '100 lít',
+        hint: `Hỏi cả hai người nên Ánh Viên làm phép CỘNG: ${a} + ${b}!`,
+        explanation: `Mẹ và chị vắt được tất cả số lít sữa bò là: ${a} + ${b} = 100 (lít).`,
+      });
+    } else {
+      const morning = randInt(72, 95);
+      const less = randInt(16, 38);
+      const afternoon = morning - less;
+      list.push({
+        id: uid('p3-word100'),
+        planetId: 'planet-3',
+        topicTag: 'Giải toán lời văn kg, lít (phạm vi 100)',
+        type: 'input',
+        prompt: `Một cửa hàng buổi sáng bán được ${morning} kg gạo. Buổi chiều bán ít hơn buổi sáng ${less} kg. Hỏi buổi chiều cửa hàng bán được bao nhiêu ki-lô-gam gạo?`,
+        answer: String(afternoon),
+        inputUnit: 'kg',
+        hint: `Buổi chiều bán ít hơn nên ta làm phép TRỪ: ${morning} − ${less}.`,
+        explanation: `Buổi chiều cửa hàng bán được số ki-lô-gam gạo là: ${morning} − ${less} = ${afternoon} (kg).`,
+      });
+    }
   }
 
   return shuffle(list);
@@ -1024,6 +1676,244 @@ function genPlanet4(): MathQuestion[] {
     }
   }
 
+  // 7. Trừ số tròn chục và 100 trừ số có 2 chữ số (100 − 73, 80 − 36...) — Đề 3, 4, 5, 7, 10
+  {
+    const top = pick([60, 70, 80, 90, 100]);
+    const sub = randInt(17, top - 14);
+    const finalSub = sub % 10 === 0 ? sub + 3 : sub;
+    const ans = top - finalSub;
+    list.push({
+      id: uid('p4-sub-round'),
+      planetId: 'planet-4',
+      topicTag: 'Trừ số tròn chục & trừ với 100',
+      type: 'input',
+      prompt: `Đặt tính rồi tính:  ${top} − ${finalSub} = ?`,
+      answer: String(ans),
+      hint: `0 không trừ được ${finalSub % 10}, lấy 10 trừ ${finalSub % 10} bằng ${10 - (finalSub % 10)}, viết ${10 - (finalSub % 10)} nhớ 1 sang hàng chục!`,
+      explanation: `Đặt tính thẳng cột từ phải sang trái: ${top} − ${finalSub} = ${ans}.`,
+      walkthrough: {
+        kind: 'vertical-calc',
+        op: '-',
+        topNum: top,
+        bottomNum: finalSub,
+        result: ans,
+      },
+    });
+  }
+
+  // 8. Sơ đồ chuỗi mũi tên 3 bước (Arrow Chain) — Đề 1 Tự luận Câu 2
+  {
+    const start = randInt(72, 95);
+    const s1 = randInt(34, 59);
+    const v1 = start - s1;
+    const s2 = randInt(18, Math.min(39, 92 - v1));
+    const v2 = v1 + s2;
+    const s3 = randInt(12, Math.min(29, v2 - 12));
+    const ans = v2 - s3;
+    list.push({
+      id: uid('p4-arrowchain'),
+      planetId: 'planet-4',
+      topicTag: 'Chuỗi phép tính theo chiều mũi tên',
+      type: 'input',
+      prompt: 'Thực hiện lần lượt các phép tính theo chiều mũi tên. Số cần điền vào hình ngôi sao (?) là bao nhiêu?',
+      answer: String(ans),
+      hint: `Tính từng chặng từ trái sang phải: ${start} − ${s1} = ${v1}, tiếp theo ${v1} + ${s2} = ${v2}, cuối cùng ${v2} − ${s3}!`,
+      explanation: `Bước 1: ${start} − ${s1} = ${v1}. Bước 2: ${v1} + ${s2} = ${v2}. Bước 3: ${v2} − ${s3} = ${ans}. Vậy ngôi sao là ${ans}.`,
+      visual: {
+        kind: 'arrow-chain',
+        start,
+        steps: [
+          { op: '-', val: s1 },
+          { op: '+', val: s2 },
+          { op: '-', val: s3 },
+        ],
+      },
+    });
+  }
+
+  // 9. Dãy 2 phép tính có nhớ (a + b − c hoặc a − b + c hoặc a − b − c) — Đề 2, 3, 5, 6, 9
+  {
+    const form = pick(['add-sub', 'sub-add', 'sub-sub'] as const);
+    let expr = '';
+    let mid = 0;
+    let ans = 0;
+    let stepText = '';
+    if (form === 'add-sub') {
+      const a = randInt(26, 59);
+      const b = randInt(17, 94 - a);
+      mid = a + b;
+      const c = randInt(14, mid - 12);
+      ans = mid - c;
+      expr = `${a} + ${b} − ${c}`;
+      stepText = `${a} + ${b} = ${mid}, rồi ${mid} − ${c} = ${ans}`;
+    } else if (form === 'sub-add') {
+      const a = randInt(52, 85);
+      const b = randInt(16, a - 14);
+      mid = a - b;
+      const c = randInt(13, 95 - mid);
+      ans = mid + c;
+      expr = `${a} − ${b} + ${c}`;
+      stepText = `${a} − ${b} = ${mid}, rồi ${mid} + ${c} = ${ans}`;
+    } else {
+      const a = randInt(72, 95);
+      const b = randInt(16, 35);
+      mid = a - b;
+      const c = randInt(12, mid - 11);
+      ans = mid - c;
+      expr = `${a} − ${b} − ${c}`;
+      stepText = `${a} − ${b} = ${mid}, rồi ${mid} − ${c} = ${ans}`;
+    }
+    list.push({
+      id: uid('p4-expr2'),
+      planetId: 'planet-4',
+      topicTag: 'Tính dãy hai phép tính có nhớ',
+      type: 'mcq',
+      prompt: `Kết quả của phép tính  ${expr}  là:`,
+      options: makeNumericDistractors(ans, [-10, -2, 2, 10], 5),
+      answer: String(ans),
+      hint: `Tính lần lượt từ trái sang phải nhé Ánh Viên!`,
+      explanation: `Thực hiện từ trái sang phải: ${stepText}.`,
+    });
+  }
+
+  // 10. So sánh hai biểu thức có nhớ (kể cả 3 số hạng) — Đề 5, 6, 8, 10
+  {
+    const a1 = randInt(19, 46);
+    const a2 = randInt(15, 48);
+    const leftVal = a1 + a2;
+    const useThree = Math.random() < 0.45;
+    let rightText = '';
+    let rightVal = 0;
+    if (useThree) {
+      const r1 = pick([80, 90, 95]);
+      const r2 = randInt(12, 24);
+      const r3 = randInt(11, 22);
+      rightVal = r1 - r2 - r3;
+      rightText = `${r1} − ${r2} − ${r3}`;
+    } else {
+      const r1 = randInt(72, 98);
+      const r2 = randInt(15, 45);
+      rightVal = r1 - r2;
+      rightText = `${r1} − ${r2}`;
+    }
+    const cmp = leftVal > rightVal ? '>' : leftVal < rightVal ? '<' : '=';
+    list.push({
+      id: uid('p4-cmp2'),
+      planetId: 'planet-4',
+      topicTag: 'So sánh hai biểu thức phạm vi 100',
+      type: 'compare',
+      prompt: 'Tính giá trị hai vế rồi chọn dấu thích hợp (<, =, >):',
+      compareLeft: `${a1} + ${a2}`,
+      compareRight: rightText,
+      options: ['<', '=', '>'],
+      answer: cmp,
+      hint: `Tính vế trái: ${a1} + ${a2} = ${leftVal}. Tính vế phải: ${rightText} = ${rightVal}.`,
+      explanation: `Ta có ${a1} + ${a2} = ${leftVal} và ${rightText} = ${rightVal}. Vì ${leftVal} ${cmp} ${rightVal} nên điền dấu "${cmp}".`,
+    });
+  }
+
+  // 11. Bài toán lời văn bẫy ngược "Ít hơn" & Bài toán tuổi bố và con — Đề 9 Câu 8, Đề 10 Câu 3
+  {
+    const isAge = Math.random() < 0.5;
+    if (isAge) {
+      const dad = randInt(36, 48);
+      const diff = randInt(25, 31);
+      const kid = dad - diff;
+      list.push({
+        id: uid('p4-age-trap'),
+        planetId: 'planet-4',
+        topicTag: 'Giải toán lời văn (đọc kỹ đề)',
+        type: 'input',
+        prompt: `Năm nay bố của Lan ${dad} tuổi. Bố nhiều hơn Lan ${diff} tuổi. Hỏi năm nay Lan bao nhiêu tuổi?`,
+        answer: String(kid),
+        inputUnit: 'tuổi',
+        hint: `Bố nhiều hơn Lan ${diff} tuổi tức là Lan ÍT HƠN bố ${diff} tuổi → làm phép TRỪ: ${dad} − ${diff}!`,
+        explanation: `Số tuổi của Lan năm nay là: ${dad} − ${diff} = ${kid} (tuổi).`,
+      });
+    } else {
+      const guava = randInt(28, 56);
+      const diff = randInt(14, 29);
+      const apple = guava + diff;
+      list.push({
+        id: uid('p4-age-trap'),
+        planetId: 'planet-4',
+        topicTag: 'Giải toán lời văn (đọc kỹ đề)',
+        type: 'mcq',
+        prompt: `Trong vườn có ${guava} cây ổi, số cây ổi ít hơn số cây na là ${diff} cây. Hỏi trong vườn có bao nhiêu cây na?`,
+        options: makeUnitDistractors(apple, 'cây', [-10, -(diff * 2), -1, 10], 10),
+        answer: `${apple} cây`,
+        hint: `Đọc kỹ nhé Ánh Viên! Cây ổi ít hơn cây na → cây na NHIỀU HƠN cây ổi ${diff} cây nên ta làm phép CỘNG!`,
+        explanation: `Vì số cây ổi ít hơn số cây na ${diff} cây nên số cây na là: ${guava} + ${diff} = ${apple} (cây).`,
+      });
+    }
+  }
+
+  // 12. Bài toán lời văn ngữ cảnh thi thật (trứng gà/vịt, mét vải, trang truyện, xe đạp) — Đề 1, 2, 4, 5
+  {
+    const mode = pick(['eggs', 'cloth', 'pages', 'bikes'] as const);
+    if (mode === 'eggs') {
+      const total = randInt(62, 92);
+      const duck = randInt(16, 38);
+      const chicken = total - duck;
+      list.push({
+        id: uid('p4-realword'),
+        planetId: 'planet-4',
+        topicTag: 'Giải toán có lời văn (phạm vi 100)',
+        type: 'mcq',
+        prompt: `Bác Hà mang ${total} quả trứng ra chợ bán, trong đó có ${duck} quả trứng vịt, còn lại là trứng gà. Hỏi bác Hà mang bao nhiêu quả trứng gà?`,
+        options: makeUnitDistractors(chicken, 'quả', [-10, 10, 1, duck * 2], 12),
+        answer: `${chicken} quả`,
+        hint: `Tìm phần còn lại nên làm phép TRỪ: ${total} − ${duck}.`,
+        explanation: `Số quả trứng gà bác Hà mang ra chợ là: ${total} − ${duck} = ${chicken} (quả).`,
+      });
+    } else if (mode === 'cloth') {
+      const morning = randInt(34, 56);
+      const more = randInt(15, 29);
+      const afternoon = morning + more;
+      list.push({
+        id: uid('p4-realword'),
+        planetId: 'planet-4',
+        topicTag: 'Giải toán có lời văn (phạm vi 100)',
+        type: 'input',
+        prompt: `Buổi sáng cửa hàng bán được ${morning} mét vải. Buổi chiều bán được nhiều hơn buổi sáng ${more} mét vải. Hỏi buổi chiều cửa hàng bán được bao nhiêu mét vải?`,
+        answer: String(afternoon),
+        inputUnit: 'mét',
+        hint: `Buổi chiều bán nhiều hơn nên làm phép CỘNG: ${morning} + ${more}.`,
+        explanation: `Buổi chiều cửa hàng bán được số mét vải là: ${morning} + ${more} = ${afternoon} (mét).`,
+      });
+    } else if (mode === 'pages') {
+      const total = randInt(72, 96);
+      const read = randInt(36, total - 15);
+      const remain = total - read;
+      list.push({
+        id: uid('p4-realword'),
+        planetId: 'planet-4',
+        topicTag: 'Giải toán có lời văn (phạm vi 100)',
+        type: 'input',
+        prompt: `Quyển truyện cổ tích có ${total} trang. Ánh Viên đã đọc ${read} trang. Hỏi Ánh Viên còn phải đọc bao nhiêu trang nữa thì hết quyển truyện?`,
+        answer: String(remain),
+        inputUnit: 'trang',
+        hint: `Lấy tổng số trang trừ đi số trang đã đọc: ${total} − ${read}.`,
+        explanation: `Ánh Viên còn phải đọc số trang là: ${total} − ${read} = ${remain} (trang).`,
+      });
+    } else {
+      const total = randInt(64, 93);
+      const sold = randInt(24, total - 18);
+      const left = total - sold;
+      list.push({
+        id: uid('p4-realword'),
+        planetId: 'planet-4',
+        topicTag: 'Giải toán có lời văn (phạm vi 100)',
+        type: 'input',
+        prompt: `Một cửa hàng có ${total} chiếc xe đạp, đã bán được ${sold} chiếc xe đạp. Hỏi cửa hàng còn lại bao nhiêu chiếc xe đạp?`,
+        answer: String(left),
+        inputUnit: 'chiếc',
+        hint: `Số xe đạp còn lại = Số xe có lúc đầu − Số xe đã bán (${total} − ${sold}).`,
+        explanation: `Cửa hàng còn lại số chiếc xe đạp là: ${total} − ${sold} = ${left} (chiếc).`,
+      });
+    }
+  }
+
   return shuffle(list);
 }
 
@@ -1226,6 +2116,218 @@ function genPlanet5(): MathQuestion[] {
           kind: 'geometry2d',
           variant: 'quadrilateral',
           points: verts,
+        },
+      });
+    }
+  }
+
+  // 7. Đếm số hình tứ giác trên hình vẽ thi thật — Đề 1, 3, 6, 8, 9
+  {
+    const figCase = pick([
+      {
+        figureId: 'tri-rect-x' as const,
+        ans: 4,
+        hint: 'Đếm hình chữ nhật bên phải (1), hình thang lớn ghép cả hai phần (2), và 2 hình tứ giác tạo bởi hình tam giác bên trái ghép với các phần chữ X!',
+        exp: 'Quan sát hình vẽ ta đếm được tất cả 4 hình tứ giác.',
+      },
+      {
+        figureId: 'trap-left-diag' as const,
+        ans: 4,
+        hint: 'Đếm từng hình tứ giác đơn (trái: 1, phải: 1), tứ giác ghép nửa dưới trái + phải (1), và hình thang lớn ngoài cùng (1)!',
+        exp: 'Hình vẽ có 4 hình tứ giác: hình tứ giác bên trái, hình tứ giác bên phải, hình tứ giác ghép phần dưới với bên phải và hình thang lớn bao ngoài.',
+      },
+      {
+        figureId: 'tri-cross-3' as const,
+        ans: 3,
+        hint: 'Hai hình phía trên là hình tam giác! Chỉ đếm các hình có 4 cạnh ở phần đáy bên dưới thôi nhé Ánh Viên.',
+        exp: 'Ở phần dưới có 2 hình tứ giác nhỏ (trái và phải) và 1 hình tứ giác lớn ghép hai hình đó lại. Tổng cộng có 3 hình tứ giác.',
+      },
+    ]);
+    list.push({
+      id: uid('p5-exam-quads'),
+      planetId: 'planet-5',
+      topicTag: 'Đếm số hình tứ giác (đề thi HK1)',
+      type: 'mcq',
+      prompt: 'Quan sát hình vẽ dưới đây. Hỏi trong hình có tất cả bao nhiêu hình tứ giác?',
+      options: shuffle(['2 hình', '3 hình', '4 hình', '5 hình']),
+      answer: `${figCase.ans} hình`,
+      hint: figCase.hint,
+      explanation: figCase.exp,
+      visual: {
+        kind: 'exam-shape',
+        figureId: figCase.figureId,
+      },
+    });
+  }
+
+  // 8. Đếm số hình tam giác trên hình vẽ thi thật — Đề 2 Câu 5
+  {
+    list.push({
+      id: uid('p5-exam-tris'),
+      planetId: 'planet-5',
+      topicTag: 'Đếm số hình tam giác (đề thi HK1)',
+      type: 'mcq',
+      prompt: 'Quan sát hình vẽ bên dưới. Hỏi hình này có tất cả bao nhiêu hình tam giác?',
+      options: shuffle(['4 hình', '5 hình', '6 hình', '7 hình']),
+      answer: '6 hình',
+      hint: 'Đếm 4 hình tam giác nhỏ rời nhau trước (3 ở trên + 1 ở dưới), rồi ghép 2 tam giác nhỏ bên phải thành 1 tam giác vừa, và ghép cả nửa trên thành 1 tam giác lớn!',
+      explanation: 'Có 4 hình tam giác nhỏ, 1 hình tam giác ghép từ 2 mảnh bên phải, và 1 hình tam giác lớn tạo bởi cả nửa trên. Tổng cộng 4 + 1 + 1 = 6 hình tam giác.',
+      visual: {
+        kind: 'exam-shape',
+        figureId: 'split-tri-6',
+      },
+    });
+  }
+
+  // 9. Đếm kết hợp hình tứ giác & hình tam giác — Đề 4 Câu 4, Đề 7 Câu 4, Đề 10 Câu 4b
+  {
+    const combo = pick([
+      {
+        figureId: 'inv-trap-diag' as const,
+        prompt: 'Quan sát hình vẽ dưới đây và chọn nhận xét đúng:',
+        correct: '4 hình tứ giác và 2 hình tam giác',
+        opts: [
+          '4 hình tứ giác và 2 hình tam giác',
+          '3 hình tứ giác và 2 hình tam giác',
+          '2 hình tứ giác và 3 hình tam giác',
+          '5 hình tứ giác và 2 hình tam giác',
+        ],
+        hint: 'Bên trái có 2 hình tam giác nhỏ. Các hình tứ giác gồm: nửa trái, nửa phải, phần ghép giữa+phải, và cả hình lớn!',
+        exp: 'Hình vẽ có đúng 2 hình tam giác (ở nửa bên trái) và 4 hình tứ giác.',
+      },
+      {
+        figureId: 'trap-right-tri' as const,
+        prompt: 'Quan sát hình vẽ dưới đây. Hình có bao nhiêu hình tam giác và bao nhiêu hình tứ giác?',
+        correct: '3 hình tam giác và 3 hình tứ giác',
+        opts: [
+          '3 hình tam giác và 3 hình tứ giác',
+          '2 hình tam giác và 3 hình tứ giác',
+          '3 hình tam giác và 4 hình tứ giác',
+          '2 hình tam giác và 2 hình tứ giác',
+        ],
+        hint: 'Bên phải có 2 tam giác nhỏ ghép lại được 1 tam giác lớn nữa (là 3 tam giác). Tứ giác thì mở rộng dần từ trái sang phải được 3 hình!',
+        exp: 'Hình vẽ có 6 điểm, 3 hình tam giác (2 nhỏ + 1 ghép) và 3 hình tứ giác.',
+      },
+      {
+        figureId: 'trap-mnp-collinear' as const,
+        prompt: 'Quan sát hình thang ABCD (có thêm các điểm M, N, P). Hình trên có bao nhiêu hình tam giác và hình tứ giác?',
+        correct: '3 hình tam giác và 5 hình tứ giác',
+        opts: [
+          '3 hình tam giác và 5 hình tứ giác',
+          '3 hình tam giác và 4 hình tứ giác',
+          '2 hình tam giác và 5 hình tứ giác',
+          '4 hình tam giác và 4 hình tứ giác',
+        ],
+        hint: 'Đếm 3 hình tam giác: AMD, MDN, NPC. Tứ giác gồm: AMND, MBPN, MBCN, MBCD và hình lớn ABCD!',
+        exp: 'Hình có 3 hình tam giác (AMD, MDN, NPC) và 5 hình tứ giác (AMND, MBPN, MBCN, MBCD, ABCD).',
+      },
+    ]);
+    list.push({
+      id: uid('p5-exam-combo'),
+      planetId: 'planet-5',
+      topicTag: 'Đếm hình tam giác & hình tứ giác',
+      type: 'mcq',
+      prompt: combo.prompt,
+      options: shuffle(combo.opts),
+      answer: combo.correct,
+      hint: combo.hint,
+      explanation: combo.exp,
+      visual: {
+        kind: 'exam-shape',
+        figureId: combo.figureId,
+      },
+    });
+  }
+
+  // 10. Đếm số đoạn thẳng trong hình vẽ ABCDH — Đề 5 Câu 4
+  {
+    list.push({
+      id: uid('p5-segments'),
+      planetId: 'planet-5',
+      topicTag: 'Đếm số đoạn thẳng trong hình',
+      type: 'mcq',
+      prompt: 'Quan sát hình vẽ dưới đây. Hỏi trong hình có tất cả bao nhiêu đoạn thẳng?',
+      options: shuffle(['5 đoạn thẳng', '6 đoạn thẳng', '7 đoạn thẳng', '8 đoạn thẳng']),
+      answer: '8 đoạn thẳng',
+      hint: 'Đừng quên cạnh đáy DC có 3 đoạn thẳng liền nhau là DH, HC và cả đoạn dài DC nhé Ánh Viên!',
+      explanation: 'Các đoạn thẳng là: AB, BC, AD, AH, BH và 3 đoạn ở đáy (DH, HC, DC). Tổng cộng có 8 đoạn thẳng.',
+      visual: {
+        kind: 'exam-shape',
+        figureId: 'trap-segments-8',
+      },
+    });
+  }
+
+  // 11. Tính độ dài đoạn thẳng AC nối tiếp (bẫy đơn vị dm/cm) — Đề 10 Câu 6
+  {
+    const unit = pick(['dm', 'cm'] as const);
+    const otherUnit = unit === 'dm' ? 'cm' : 'dm';
+    const len1 = randInt(16, 34);
+    const len2 = randInt(6, 15);
+    const ans = len1 + len2;
+    list.push({
+      id: uid('p5-seg-sum'),
+      planetId: 'planet-5',
+      topicTag: 'Tính độ dài đoạn thẳng nối tiếp',
+      type: 'mcq',
+      prompt: `Quan sát hình vẽ. Độ dài đoạn thẳng AC là bao nhiêu?`,
+      options: shuffle([
+        `${ans} ${unit}`,
+        `${ans} ${otherUnit}`,
+        `${ans - 1} ${unit}`,
+        `${ans + 10} ${unit}`,
+      ]),
+      answer: `${ans} ${unit}`,
+      hint: `Lấy độ dài AB cộng độ dài BC: ${len1} + ${len2}, và nhìn thật kỹ đơn vị "${unit}" nhé!`,
+      explanation: `Độ dài đoạn thẳng AC là: ${len1} ${unit} + ${len2} ${unit} = ${ans} ${unit}.`,
+      visual: {
+        kind: 'segment-sum',
+        labels: ['A', 'B', 'C'],
+        len1,
+        len2,
+        unit,
+      },
+    });
+  }
+
+  // 12. Đường gấp khúc nâng cao (đổi dm → cm & tìm đoạn chưa biết) hoặc Ba điểm thẳng hàng trong hình — Đề 8 Câu 4 & Đề 10 Câu 4a
+  {
+    const isPolylineHard = Math.random() < 0.6;
+    if (isPolylineHard) {
+      const dmEach = pick([1, 2]);
+      const cmEach = dmEach * 10;
+      const cd = randInt(15, 35);
+      const total = cmEach * 3 + cd;
+      list.push({
+        id: uid('p5-poly-hard'),
+        planetId: 'planet-5',
+        topicTag: 'Đường gấp khúc (tìm đoạn chưa biết)',
+        type: 'input',
+        prompt: `Cho đường gấp khúc ABCDE dài ${total} cm. Biết AB = BC = DE = ${dmEach} dm. Hỏi đoạn thẳng CD dài bao nhiêu xăng-ti-mét?`,
+        answer: String(cd),
+        inputUnit: 'cm',
+        hint: `Bước 1: Đổi ${dmEach} dm = ${cmEach} cm. Bước 2: Lấy tổng ${total} cm trừ đi 3 đoạn AB, BC, DE (mỗi đoạn ${cmEach} cm)!`,
+        explanation: `Đổi ${dmEach} dm = ${cmEach} cm. Độ dài đoạn thẳng CD là: ${total} − ${cmEach} − ${cmEach} − ${cmEach} = ${cd} (cm).`,
+      });
+    } else {
+      list.push({
+        id: uid('p5-collinear-trap'),
+        planetId: 'planet-5',
+        topicTag: 'Ba điểm thẳng hàng trong hình phẳng',
+        type: 'mcq',
+        prompt: 'Quan sát hình vẽ dưới đây. Nhóm ba điểm nào KHÔNG thẳng hàng?',
+        options: shuffle([
+          'A, M, B',
+          'B, P, C',
+          'D, N, C',
+          'A, M, N',
+        ]),
+        answer: 'A, M, N',
+        hint: 'Ba điểm thẳng hàng phải cùng nằm trên một đoạn thẳng (một cạnh thẳng)!',
+        explanation: 'Ba điểm (A, M, B), (B, P, C) và (D, N, C) đều nằm thẳng trên các cạnh. Chỉ có A, M, N tạo thành góc gấp khúc nên không thẳng hàng.',
+        visual: {
+          kind: 'exam-shape',
+          figureId: 'trap-mnp-collinear',
         },
       });
     }
@@ -1450,6 +2552,235 @@ function genPlanet6(): MathQuestion[] {
       inputUnit: 'giờ',
       hint: `Lấy giờ kết thúc trừ giờ bắt đầu: ${endH} − ${startH}.`,
       explanation: `Thời gian tham quan là: ${endH} − ${startH} = ${dur} (giờ).`,
+    });
+  }
+
+  // 7. Xem tờ lịch tháng (Calendar Table SVG!) — Đề 3 Câu 2 & Đề 4 Câu 2
+  {
+    const monthInfo = pick([
+      { month: 10, daysInMonth: 31 },
+      { month: 11, daysInMonth: 30 },
+      { month: 12, daysInMonth: 31 },
+    ]);
+    const startWeekday = randInt(0, 6); // 0=Thứ Hai .. 6=Chủ nhật
+    const weekdayNames = [
+      'Thứ Hai',
+      'Thứ Ba',
+      'Thứ Tư',
+      'Thứ Năm',
+      'Thứ Sáu',
+      'Thứ Bảy',
+      'Chủ nhật',
+    ];
+    const qMode = pick(['ask-weekday', 'ask-last-sunday', 'ask-sunday-count'] as const);
+
+    const sundays: number[] = [];
+    for (let d = 1; d <= monthInfo.daysInMonth; d += 1) {
+      if ((startWeekday + d - 1) % 7 === 6) sundays.push(d);
+    }
+
+    if (qMode === 'ask-weekday') {
+      const targetDay =
+        monthInfo.month === 11 ? 20 : randInt(10, 24);
+      const wdIdx = (startWeekday + targetDay - 1) % 7;
+      const ans = weekdayNames[wdIdx];
+      const distractors = shuffle(weekdayNames.filter((w) => w !== ans)).slice(0, 3);
+      list.push({
+        id: uid('p6-cal-table'),
+        planetId: 'planet-6',
+        topicTag: 'Xem tờ lịch tháng (tìm thứ, ngày)',
+        type: 'mcq',
+        prompt:
+          monthInfo.month === 11 && targetDay === 20
+            ? 'Xem tờ lịch Tháng 11 dưới đây. Ngày Nhà giáo Việt Nam 20 tháng 11 là thứ mấy?'
+            : `Xem tờ lịch Tháng ${monthInfo.month} dưới đây. Ngày ${targetDay} tháng ${monthInfo.month} là thứ mấy?`,
+        options: shuffle([ans, ...distractors]),
+        answer: ans,
+        hint: `Tìm ô số ${targetDay} trên tờ lịch rồi gióng thẳng lên hàng trên cùng (T2..CN) nhé Ánh Viên!`,
+        explanation: `Trên tờ lịch Tháng ${monthInfo.month}, ngày ${targetDay} nằm ở cột ${ans}.`,
+        visual: {
+          kind: 'calendar',
+          month: monthInfo.month,
+          daysInMonth: monthInfo.daysInMonth,
+          startWeekday,
+          highlightDay: targetDay,
+        },
+      });
+    } else if (qMode === 'ask-last-sunday') {
+      const lastSun = sundays[sundays.length - 1];
+      list.push({
+        id: uid('p6-cal-table'),
+        planetId: 'planet-6',
+        topicTag: 'Xem tờ lịch tháng (tìm thứ, ngày)',
+        type: 'input',
+        prompt: `Xem tờ lịch Tháng ${monthInfo.month} dưới đây. Ngày Chủ nhật cuối cùng của tháng ${monthInfo.month} là ngày bao nhiêu?`,
+        answer: String(lastSun),
+        hint: `Nhìn vào cột "CN" (màu đỏ ngoài cùng bên phải) và chọn con số nằm ở dưới cùng nhé!`,
+        explanation: `Các ngày Chủ nhật trong tháng ${monthInfo.month} là ${sundays.join(', ')}. Vậy ngày Chủ nhật cuối cùng là ngày ${lastSun}.`,
+        visual: {
+          kind: 'calendar',
+          month: monthInfo.month,
+          daysInMonth: monthInfo.daysInMonth,
+          startWeekday,
+        },
+      });
+    } else {
+      const sunCount = sundays.length;
+      list.push({
+        id: uid('p6-cal-table'),
+        planetId: 'planet-6',
+        topicTag: 'Xem tờ lịch tháng (tìm thứ, ngày)',
+        type: 'mcq',
+        prompt: `Xem tờ lịch Tháng ${monthInfo.month} dưới đây. Tháng ${monthInfo.month} có bao nhiêu ngày Chủ nhật?`,
+        options: shuffle(['3 ngày', '4 ngày', '5 ngày', '6 ngày']),
+        answer: `${sunCount} ngày`,
+        hint: `Ánh Viên đếm xem có bao nhiêu con số nằm ở cột "CN" (cột ngoài cùng bên phải) nhé!`,
+        explanation: `Tháng ${monthInfo.month} có ${sunCount} ngày Chủ nhật, đó là các ngày: ${sundays.join(', ')}.`,
+        visual: {
+          kind: 'calendar',
+          month: monthInfo.month,
+          daysInMonth: monthInfo.daysInMonth,
+          startWeekday,
+        },
+      });
+    }
+  }
+
+  // 8. Tính thứ trong tuần (+3..+5 ngày hoặc +16 ngày nâng cao) — Đề 1 Câu 8, Đề 4 Câu 6, Đề 6 Câu 2
+  {
+    const weekdays = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ nhật'];
+    const startIdx = randInt(0, 6);
+    const isLongJump = Math.random() < 0.45;
+    if (isLongJump) {
+      const jump = pick([15, 16, 17, 18]);
+      const rem = jump % 7;
+      const ansIdx = (startIdx + jump) % 7;
+      const ans = weekdays[ansIdx];
+      const wrong = shuffle(weekdays.filter((w) => w !== ans)).slice(0, 3);
+      list.push({
+        id: uid('p6-weekday-jump'),
+        planetId: 'planet-6',
+        topicTag: 'Tính thứ trong tuần',
+        type: 'mcq',
+        prompt: `Hôm nay là ${weekdays[startIdx]}. Hỏi ${jump} ngày nữa là thứ mấy?`,
+        options: shuffle([ans, ...wrong]),
+        answer: ans,
+        hint: `Mẹo hay: Sau 7 ngày hoặc 14 ngày (2 tuần) sẽ quay lại đúng ${weekdays[startIdx]}! Vì ${jump} = 14 + ${rem}, con chỉ cần đếm thêm ${rem} ngày từ ${weekdays[startIdx]}!`,
+        explanation: `Sau 14 ngày (2 tuần) lại là ${weekdays[startIdx]}. Đếm thêm ${rem} ngày nữa ta được ${ans}.`,
+      });
+    } else {
+      const day1 = randInt(10, 24);
+      const delta = randInt(3, 5);
+      const day2 = day1 + delta;
+      const ansIdx = (startIdx + delta) % 7;
+      const ans = weekdays[ansIdx];
+      const wrong = shuffle(weekdays.filter((w) => w !== ans)).slice(0, 3);
+      const month = pick([10, 11, 12]);
+      list.push({
+        id: uid('p6-weekday-jump'),
+        planetId: 'planet-6',
+        topicTag: 'Tính thứ trong tuần',
+        type: 'mcq',
+        prompt: `Ngày ${day1} tháng ${month} là ${weekdays[startIdx]}. Sinh nhật bạn Nam vào ngày ${day2} tháng ${month}. Hỏi sinh nhật bạn Nam vào thứ mấy?`,
+        options: shuffle([ans, ...wrong]),
+        answer: ans,
+        hint: `Từ ngày ${day1} đến ngày ${day2} cách nhau ${delta} ngày. Ánh Viên đếm tiếp ${delta} thứ sau ${weekdays[startIdx]} nhé!`,
+        explanation: `Từ ngày ${day1} (${weekdays[startIdx]}) đếm thêm ${delta} ngày đến ngày ${day2} là ${ans}.`,
+      });
+    }
+  }
+
+  // 9. Cửa hàng mở cửa từ sáng đến tối bao nhiêu giờ (qua mốc 12 giờ!) — Đề 8 Câu 4
+  {
+    const openMorning = pick([7, 8, 9]);
+    const closeEvening12 = pick([7, 8, 9, 10]);
+    const close24 = closeEvening12 + 12;
+    const totalHours = close24 - openMorning;
+    list.push({
+      id: uid('p6-shop-hours'),
+      planetId: 'planet-6',
+      topicTag: 'Tính thời gian mở cửa (qua mốc 12 giờ)',
+      type: 'mcq',
+      prompt: `Một cửa hàng bánh ngọt mở cửa từ ${openMorning} giờ sáng đến ${closeEvening12} giờ tối. Hỏi cửa hàng mở cửa bao nhiêu giờ mỗi ngày?`,
+      options: makeUnitDistractors(totalHours, 'giờ', [-4, -1, 1, 2], 6),
+      answer: `${totalHours} giờ`,
+      hint: `Đổi ${closeEvening12} giờ tối sang hệ 24 giờ: ${closeEvening12} + 12 = ${close24} giờ. Sau đó lấy ${close24} − ${openMorning}!`,
+      explanation: `Đổi ${closeEvening12} giờ tối = ${close24} giờ. Số giờ cửa hàng mở cửa là: ${close24} − ${openMorning} = ${totalHours} (giờ).`,
+    });
+  }
+
+  // 10. Chuông reo vào học / đi muộn bao nhiêu phút — Đề 9 Câu 5
+  {
+    const bellH = pick([7, 8]);
+    const lateCase = pick([
+      { arrive: `${bellH + 1} giờ`, mins: 60, exp: `Từ ${bellH} giờ đến ${bellH + 1} giờ là 1 giờ, mà 1 giờ = 60 phút.` },
+      { arrive: `${bellH} giờ 30 phút`, mins: 30, exp: `Từ ${bellH} giờ đến ${bellH} giờ 30 phút là muộn 30 phút.` },
+      { arrive: `${bellH} giờ 15 phút`, mins: 15, exp: `Từ ${bellH} giờ đến ${bellH} giờ 15 phút là muộn 15 phút.` },
+    ]);
+    list.push({
+      id: uid('p6-late-min'),
+      planetId: 'planet-6',
+      topicTag: 'Đổi giờ ra phút (1 giờ = 60 phút)',
+      type: 'mcq',
+      prompt: `Chuông reo vào học lúc ${bellH} giờ. Bạn An đến trường lúc ${lateCase.arrive}. Hỏi bạn An đi học muộn bao nhiêu phút?`,
+      options: shuffle(['10 phút', '15 phút', '30 phút', '60 phút']),
+      answer: `${lateCase.mins} phút`,
+      hint: `Nhớ kỹ: 1 giờ = 60 phút nhé Ánh Viên!`,
+      explanation: lateCase.exp,
+    });
+  }
+
+  // 11. Xem đồng hồ gắn hoạt động hàng ngày (sáng / trưa / tối / đêm) — Đề 1 Câu 3, Đề 7 Câu 4
+  {
+    const activities = [
+      { act: 'Mai thức dậy đi học', h: 6, m: 15, period: 'sáng' },
+      { act: 'Ánh Viên và các bạn học bài', h: 9, m: 30, period: 'sáng' },
+      { act: 'Cả nhà ăn cơm trưa', h: 12, m: 0, period: 'trưa' },
+      { act: 'Cả nhà quây quần ăn cơm tối', h: 7, m: 30, period: 'tối' },
+      { act: 'Công chúa Melody đi ngủ', h: 10, m: 0, period: 'đêm' },
+    ];
+    const a = pick(activities);
+    const label = a.m === 0 ? `${a.h} giờ ${a.period}` : `${a.h} giờ ${a.m} phút ${a.period}`;
+    const w1 = a.m === 0 ? `${a.h === 12 ? 11 : a.h + 1} giờ ${a.period}` : `${a.h} giờ ${a.m === 15 ? 30 : 15} phút ${a.period}`;
+    const w2 = a.m === 0 ? `${a.h} giờ 30 phút ${a.period}` : `${a.h + 1} giờ ${a.m} phút ${a.period}`;
+    const w3 = a.m === 0 ? `${a.h === 12 ? 6 : a.h - 1} giờ ${a.period}` : `${a.h} giờ ${a.m === 15 ? 3 : 6} phút ${a.period}`;
+    list.push({
+      id: uid('p6-clock-act'),
+      planetId: 'planet-6',
+      topicTag: 'Xem đồng hồ gắn hoạt động hàng ngày',
+      type: 'mcq',
+      prompt: `Quan sát đồng hồ trên hình. Hỏi ${a.act} vào lúc mấy giờ?`,
+      options: shuffle([label, w1, w2, w3]),
+      answer: label,
+      hint: `Kim ngắn chỉ số ${a.h}, kim dài chỉ số ${a.m === 0 ? '12 (đúng giờ)' : a.m === 15 ? '3 (15 phút)' : '6 (30 phút)'}.`,
+      explanation: `Quan sát kim giờ và kim phút, đồng hồ chỉ ${label}.`,
+      visual: {
+        kind: 'clock',
+        hour: a.h,
+        minute: a.m,
+        showAngleArc: false,
+      },
+    });
+  }
+
+  // 12. Đổi giờ tối / đêm đặc biệt (18h → 6h tối, 23h → 11h đêm) — Đề 1 Câu 7, Đề 3 Câu 8, Đề 10 Câu 3
+  {
+    const special24 = pick([
+      { q: '18 giờ còn được gọi là:', ans: '6 giờ tối', opts: ['6 giờ tối', '4 giờ chiều', '5 giờ chiều', '8 giờ tối'], h12: 6 },
+      { q: '23 giờ còn được gọi là:', ans: '11 giờ đêm', opts: ['11 giờ đêm', '10 giờ đêm', '11 giờ trưa', '9 giờ tối'], h12: 11 },
+      { q: '20 giờ còn được gọi là:', ans: '8 giờ tối', opts: ['8 giờ tối', '6 giờ tối', '10 giờ đêm', '8 giờ sáng'], h12: 8 },
+      { q: '4 giờ chiều còn được gọi là:', ans: '16 giờ', opts: ['16 giờ', '14 giờ', '15 giờ', '18 giờ'], h12: 4 },
+    ]);
+    list.push({
+      id: uid('p6-24h-exam'),
+      planetId: 'planet-6',
+      topicTag: 'Đổi giờ buổi chiều, tối, đêm',
+      type: 'mcq',
+      prompt: special24.q,
+      options: shuffle(special24.opts),
+      answer: special24.ans,
+      hint: 'Muốn đổi giữa giờ chiều/tối/đêm và hệ 24 giờ, Ánh Viên cộng hoặc trừ 12 giờ nhé!',
+      explanation: `Áp dụng cách đổi hệ 24 giờ (cộng/trừ 12): đáp án đúng là ${special24.ans}.`,
     });
   }
 
@@ -2184,24 +3515,54 @@ export function generatePlanetQuestions(planetId: PlanetId, count = 6): MathQues
 
 /**
  * Generates a balanced Term 1 Grade 2 Mock Exam of the requested size (10 or 15 questions)
- * drawing fresh randomized questions evenly across all 6 Term 1 chapters.
+ * following the authentic blueprint of the 10 HK1 Kết nối tri thức exam papers:
+ * - Covers all 6 Term 1 Castles with zero duplicate topics inside a single exam
+ * - Freshly randomizes numbers, geometry figures, calendar months & word problems on every click
  */
-export function generateMockExamHK1(count = 12): MathQuestion[] {
-  const planetIds: PlanetId[] = [
-    'planet-1',
-    'planet-2',
-    'planet-3',
-    'planet-4',
-    'planet-5',
-    'planet-6',
-  ];
-  const exam: MathQuestion[] = [];
-  const perPlanet = Math.max(1, Math.ceil(count / planetIds.length));
+export function generateMockExamHK1(count = 10): MathQuestion[] {
+  const quota: { pid: PlanetId; take: number }[] =
+    count >= 15
+      ? [
+          { pid: 'planet-1', take: 3 },
+          { pid: 'planet-2', take: 2 },
+          { pid: 'planet-3', take: 2 },
+          { pid: 'planet-4', take: 3 },
+          { pid: 'planet-5', take: 3 },
+          { pid: 'planet-6', take: 2 },
+        ]
+      : [
+          { pid: 'planet-1', take: 2 },
+          { pid: 'planet-2', take: 2 },
+          { pid: 'planet-3', take: 1 },
+          { pid: 'planet-4', take: 2 },
+          { pid: 'planet-5', take: 2 },
+          { pid: 'planet-6', take: 1 },
+        ];
 
-  for (const pid of planetIds) {
-    const qs = generatePlanetQuestions(pid, perPlanet);
-    exam.push(...qs);
+  const exam: MathQuestion[] = [];
+  const usedTopics = new Set<string>();
+
+  for (const { pid, take } of quota) {
+    const batch = generatePlanetQuestions(pid, 12);
+    let added = 0;
+    for (const q of batch) {
+      if (added >= take) break;
+      if (!usedTopics.has(q.topicTag)) {
+        usedTopics.add(q.topicTag);
+        exam.push(q);
+        added += 1;
+      }
+    }
+    // Fallback if needed
+    for (const q of batch) {
+      if (added >= take) break;
+      if (!exam.some((e) => e.id === q.id)) {
+        exam.push(q);
+        added += 1;
+      }
+    }
   }
+
   return shuffle(exam).slice(0, count);
 }
 
@@ -2223,7 +3584,7 @@ export function generateSimilarQuestionsForTopics(
     let found: MathQuestion | undefined;
 
     for (let attempt = 0; attempt < 4; attempt += 1) {
-      const batch = generatePlanetQuestions(target.planetId, 6);
+      const batch = generatePlanetQuestions(target.planetId, 13);
       const exact = batch.find((q) => q.topicTag === target.topicTag);
       if (exact) {
         found = exact;

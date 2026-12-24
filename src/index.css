@@ -1,14 +1,24 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: 'Baloo 2', 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-display: Georgia, 'Times New Roman', Times, serif;
+  --font-sans: Georgia, 'Times New Roman', Times, serif;
+  --font-serif: Georgia, 'Times New Roman', Times, serif;
+  --font-mono: Georgia, 'Times New Roman', Times, serif;
 }
 
 @layer base {
+  html,
+  body,
+  button,
+  input,
+  select,
+  textarea,
+  svg text {
+    font-family: Georgia, 'Times New Roman', Times, serif;
+  }
+
   html {
-    font-family: var(--font-sans);
     scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
   }
@@ -17,7 +27,7 @@
   h2,
   h3,
   .font-display {
-    font-family: var(--font-display);
+    font-family: Georgia, 'Times New Roman', Times, serif;
   }
 }
 

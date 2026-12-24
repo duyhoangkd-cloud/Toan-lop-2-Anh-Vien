@@ -787,5 +787,562 @@ export const MathVisual: React.FC<MathVisualProps> = ({ visual }) => {
     );
   }
 
+  // Arrow-Chain 3-Step Calculation Visual (Đề 1 Câu 2)
+  if (visual.kind === 'arrow-chain') {
+    const { start, steps } = visual;
+    return (
+      <div className="flex justify-center py-2">
+        <svg
+          viewBox="0 0 380 104"
+          className="w-full max-w-[390px] h-auto"
+          role="img"
+          aria-label="Sơ đồ chuỗi phép tính theo chiều mũi tên"
+        >
+          <rect
+            x="4"
+            y="6"
+            width="372"
+            height="92"
+            rx="18"
+            fill="#FFF9FB"
+            stroke="#F9C6D9"
+            strokeWidth="1.5"
+          />
+          <defs>
+            <marker
+              id="pinkArrow"
+              markerWidth="8"
+              markerHeight="8"
+              refX="6"
+              refY="4"
+              orient="auto"
+            >
+              <path d="M0,1 L7,4 L0,7 Z" fill="#E11D74" />
+            </marker>
+          </defs>
+
+          {/* Start Pink Circle */}
+          <circle cx="44" cy="54" r="24" fill="#FFE4EE" stroke="#FF85B3" strokeWidth="2.4" />
+          <text
+            x="44"
+            y="60"
+            textAnchor="middle"
+            fontSize="16"
+            fontWeight="800"
+            fill="#3B2335"
+          >
+            {start}
+          </text>
+
+          {/* Step 1 Arrow + Mint Node */}
+          {steps[0] && (
+            <>
+              <text x="92" y="42" textAnchor="middle" fontSize="12" fontWeight="800" fill="#BE185D">
+                {steps[0].op === '-' ? '−' : '+'} {steps[0].val}
+              </text>
+              <line
+                x1="71"
+                y1="54"
+                x2="112"
+                y2="54"
+                stroke="#E11D74"
+                strokeWidth="2.4"
+                markerEnd="url(#pinkArrow)"
+              />
+              <rect
+                x="118"
+                y="32"
+                width="44"
+                height="44"
+                rx="14"
+                fill="#DCFCE7"
+                stroke="#34D399"
+                strokeWidth="2.2"
+              />
+              <text x="140" y="59" textAnchor="middle" fontSize="14" fontWeight="800" fill="#065F46">
+                ...
+              </text>
+            </>
+          )}
+
+          {/* Step 2 Arrow + Lavender Node */}
+          {steps[1] && (
+            <>
+              <text x="188" y="42" textAnchor="middle" fontSize="12" fontWeight="800" fill="#BE185D">
+                {steps[1].op === '-' ? '−' : '+'} {steps[1].val}
+              </text>
+              <line
+                x1="166"
+                y1="54"
+                x2="207"
+                y2="54"
+                stroke="#E11D74"
+                strokeWidth="2.4"
+                markerEnd="url(#pinkArrow)"
+              />
+              <rect
+                x="213"
+                y="32"
+                width="44"
+                height="44"
+                rx="14"
+                fill="#F3E8FF"
+                stroke="#C084FC"
+                strokeWidth="2.2"
+              />
+              <text x="235" y="59" textAnchor="middle" fontSize="14" fontWeight="800" fill="#6B21A8">
+                ...
+              </text>
+            </>
+          )}
+
+          {/* Step 3 Arrow + Golden Star Target */}
+          {steps[2] && (
+            <>
+              <text x="284" y="42" textAnchor="middle" fontSize="12" fontWeight="800" fill="#BE185D">
+                {steps[2].op === '-' ? '−' : '+'} {steps[2].val}
+              </text>
+              <line
+                x1="261"
+                y1="54"
+                x2="301"
+                y2="54"
+                stroke="#E11D74"
+                strokeWidth="2.4"
+                markerEnd="url(#pinkArrow)"
+              />
+              <polygon
+                points="335,23 343,42 364,44 348,57 353,77 335,66 317,77 322,57 306,44 327,42"
+                fill="#FEF08A"
+                stroke="#F59E0B"
+                strokeWidth="2.2"
+                strokeLinejoin="round"
+              />
+              <text x="335" y="59" textAnchor="middle" fontSize="18" fontWeight="900" fill="#92400E">
+                ?
+              </text>
+            </>
+          )}
+        </svg>
+      </div>
+    );
+  }
+
+  // Monthly Calendar Table Visual (Đề 3 & Đề 4)
+  if (visual.kind === 'calendar') {
+    const { month, daysInMonth, startWeekday, highlightDay } = visual;
+    const headers = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+    const cells: (number | null)[] = [];
+    for (let i = 0; i < startWeekday; i += 1) cells.push(null);
+    for (let d = 1; d <= daysInMonth; d += 1) cells.push(d);
+    while (cells.length % 7 !== 0) cells.push(null);
+
+    return (
+      <div className="flex justify-center py-2">
+        <div
+          className="w-full max-w-[350px] rounded-2xl border-2 border-[#F8C8DC] bg-[#FFF9FB] overflow-hidden shadow-xs"
+          role="img"
+          aria-label={`Tờ lịch Tháng ${month}`}
+        >
+          <div className="bg-[#FFE4EE] px-4 py-2 text-center border-b border-[#F8C8DC]">
+            <span className="text-sm font-extrabold text-[#BE185D] tracking-wide">
+              Tờ lịch Tháng {month}
+            </span>
+          </div>
+          <div className="grid grid-cols-7 text-center text-xs font-extrabold border-b border-[#F8C8DC] bg-white">
+            {headers.map((h, idx) => (
+              <div
+                key={h}
+                className={`py-1.5 ${
+                  idx === 6 ? 'text-[#E11D48] bg-[#FFF1F2]' : 'text-[#4A2545]'
+                }`}
+              >
+                {h}
+              </div>
+            ))}
+          </div>
+          <div className="grid grid-cols-7 text-center text-sm font-bold tabular-nums">
+            {cells.map((day, idx) => {
+              const isSunday = idx % 7 === 6;
+              const isHighlighted = day !== null && day === highlightDay;
+              return (
+                <div
+                  key={idx}
+                  className={`py-1.5 border-b border-r border-[#FCE7F3] last:border-r-0 flex items-center justify-center ${
+                    isSunday ? 'bg-[#FFF5F7]' : 'bg-white'
+                  }`}
+                >
+                  {day !== null ? (
+                    <span
+                      className={`w-7 h-7 rounded-full flex items-center justify-center ${
+                        isHighlighted
+                          ? 'bg-[#FFE4EE] text-[#BE185D] ring-2 ring-[#FF5C8D] font-extrabold'
+                          : isSunday
+                          ? 'text-[#E11D48]'
+                          : 'text-[#3B2335]'
+                      }`}
+                    >
+                      {day}
+                    </span>
+                  ) : (
+                    <span className="w-7 h-7" />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Authentic HK1 Exam Geometry Figures (Đề 1–10)
+  if (visual.kind === 'exam-shape') {
+    const fig = visual.figureId;
+    return (
+      <div className="flex justify-center py-2">
+        <svg
+          viewBox="0 0 300 172"
+          className="w-full max-w-[310px] h-auto"
+          role="img"
+          aria-label="Hình vẽ hình học ôn thi Toán lớp 2"
+        >
+          <rect
+            x="6"
+            y="6"
+            width="288"
+            height="160"
+            rx="16"
+            fill="#FFF9FB"
+            stroke="#F9C6D9"
+            strokeWidth="1.5"
+          />
+
+          {/* Đề 1 Câu 6 & Đề 8 Câu 5: Right triangle + rectangle with X diagonals (4 hình tứ giác) */}
+          {fig === 'tri-rect-x' && (
+            <g stroke="#3B2335" strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round">
+              <polygon points="44,140 124,38 256,38 256,140" fill="#FFE4EE" fillOpacity="0.45" />
+              <line x1="124" y1="38" x2="124" y2="140" />
+              <line x1="124" y1="38" x2="256" y2="140" />
+              <line x1="124" y1="140" x2="256" y2="38" />
+            </g>
+          )}
+
+          {/* Đề 2 Câu 5: Split triangle / diamond (6 hình tam giác) */}
+          {fig === 'split-tri-6' && (
+            <g stroke="#3B2335" strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round">
+              <polygon points="142,20 56,106 146,154 240,106" fill="#F3E8FF" fillOpacity="0.55" />
+              <line x1="56" y1="106" x2="240" y2="106" />
+              <line x1="142" y1="20" x2="142" y2="106" />
+              <line x1="142" y1="106" x2="191" y2="63" />
+            </g>
+          )}
+
+          {/* Đề 3 Câu 6 & Đề 9 Câu 6: Trapezoid + vertical divider + left diagonal (4 hình tứ giác) */}
+          {fig === 'trap-left-diag' && (
+            <g stroke="#3B2335" strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round">
+              <polygon points="88,36 212,36 256,138 44,138" fill="#FFF3C4" fillOpacity="0.65" />
+              <line x1="150" y1="36" x2="150" y2="138" />
+              <line x1="150" y1="36" x2="44" y2="138" />
+            </g>
+          )}
+
+          {/* Đề 4 Câu 4: Inverted trapezoid + vertical divider + left diagonal (4 tứ giác, 2 tam giác) */}
+          {fig === 'inv-trap-diag' && (
+            <g stroke="#3B2335" strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round">
+              <polygon points="46,36 254,36 210,138 90,138" fill="#FFE4EE" fillOpacity="0.55" />
+              <line x1="150" y1="36" x2="150" y2="138" />
+              <line x1="150" y1="36" x2="90" y2="138" />
+            </g>
+          )}
+
+          {/* Đề 5 Câu 4: Trapezoid ABCD with H on DC, segments AH & BH (8 đoạn thẳng) */}
+          {fig === 'trap-segments-8' && (
+            <g>
+              <polygon
+                points="106,36 196,36 246,134 54,134"
+                fill="#E0F2FE"
+                fillOpacity="0.55"
+                stroke="#2563EB"
+                strokeWidth="2.8"
+                strokeLinejoin="round"
+              />
+              <line x1="106" y1="36" x2="106" y2="134" stroke="#2563EB" strokeWidth="2.8" />
+              <line x1="196" y1="36" x2="106" y2="134" stroke="#2563EB" strokeWidth="2.8" />
+              {[
+                { x: 106, y: 36, lbl: 'A', dx: 0, dy: -10 },
+                { x: 196, y: 36, lbl: 'B', dx: 0, dy: -10 },
+                { x: 246, y: 134, lbl: 'C', dx: 6, dy: 16 },
+                { x: 54, y: 134, lbl: 'D', dx: -6, dy: 16 },
+                { x: 106, y: 134, lbl: 'H', dx: 0, dy: 18 },
+              ].map((pt) => (
+                <g key={pt.lbl}>
+                  <circle cx={pt.x} cy={pt.y} r="4.2" fill="#E11D74" />
+                  <text
+                    x={pt.x + pt.dx}
+                    y={pt.y + pt.dy}
+                    textAnchor="middle"
+                    fontSize="14"
+                    fontWeight="800"
+                    fill="#3B2335"
+                  >
+                    {pt.lbl}
+                  </text>
+                </g>
+              ))}
+            </g>
+          )}
+
+          {/* Đề 6 Câu 5: Triangle with horizontal midline + vertical midline (3 hình tứ giác) */}
+          {fig === 'tri-cross-3' && (
+            <g stroke="#3B2335" strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round">
+              <polygon points="150,22 60,144 240,144" fill="#DCFCE7" fillOpacity="0.55" />
+              <line x1="105" y1="83" x2="195" y2="83" />
+              <line x1="150" y1="22" x2="150" y2="144" />
+            </g>
+          )}
+
+          {/* Đề 7 Câu 4: Trapezoid with 2 lines from top-right to base (6 điểm, 3 tam giác, 3 tứ giác) */}
+          {fig === 'trap-right-tri' && (
+            <g>
+              <polygon
+                points="74,38 194,38 242,136 48,136"
+                fill="#FEF3C7"
+                fillOpacity="0.6"
+                stroke="#3B2335"
+                strokeWidth="2.8"
+                strokeLinejoin="round"
+              />
+              <line x1="194" y1="38" x2="146" y2="136" stroke="#3B2335" strokeWidth="2.8" />
+              <line x1="194" y1="38" x2="194" y2="136" stroke="#3B2335" strokeWidth="2.8" />
+              {[
+                [74, 38],
+                [194, 38],
+                [242, 136],
+                [194, 136],
+                [146, 136],
+                [48, 136],
+              ].map(([px, py], i) => (
+                <circle key={i} cx={px} cy={py} r="4.2" fill="#E11D74" />
+              ))}
+            </g>
+          )}
+
+          {/* Đề 10 Câu 4: Trapezoid ABCD with M, N, P (3 cặp thẳng hàng, 3 tam giác, 5 tứ giác) */}
+          {fig === 'trap-mnp-collinear' && (
+            <g>
+              <polygon
+                points="92,34 200,34 238,136 54,136"
+                fill="#F3E8FF"
+                fillOpacity="0.5"
+                stroke="#3B2335"
+                strokeWidth="2.6"
+                strokeLinejoin="round"
+              />
+              <line x1="146" y1="34" x2="54" y2="136" stroke="#3B2335" strokeWidth="2.6" />
+              <line x1="146" y1="34" x2="146" y2="136" stroke="#3B2335" strokeWidth="2.6" />
+              <line x1="146" y1="136" x2="225" y2="101" stroke="#3B2335" strokeWidth="2.6" />
+              {[
+                { x: 92, y: 34, lbl: 'A', dx: -4, dy: -10 },
+                { x: 146, y: 34, lbl: 'M', dx: 0, dy: -10 },
+                { x: 200, y: 34, lbl: 'B', dx: 6, dy: -10 },
+                { x: 225, y: 101, lbl: 'P', dx: 14, dy: 4 },
+                { x: 238, y: 136, lbl: 'C', dx: 12, dy: 12 },
+                { x: 146, y: 136, lbl: 'N', dx: 0, dy: 18 },
+                { x: 54, y: 136, lbl: 'D', dx: -12, dy: 12 },
+              ].map((pt) => (
+                <g key={pt.lbl}>
+                  <circle cx={pt.x} cy={pt.y} r="3.8" fill="#E11D74" />
+                  <text
+                    x={pt.x + pt.dx}
+                    y={pt.y + pt.dy}
+                    textAnchor="middle"
+                    fontSize="13"
+                    fontWeight="800"
+                    fill="#3B2335"
+                  >
+                    {pt.lbl}
+                  </text>
+                </g>
+              ))}
+            </g>
+          )}
+        </svg>
+      </div>
+    );
+  }
+
+  // Segment Sum Visual (Đề 10 Câu 6: A --- len1 --- B --- len2 --- C, total AC = ?)
+  if (visual.kind === 'segment-sum') {
+    const [p1, p2, p3] = visual.labels;
+    const total = visual.len1 + visual.len2;
+    const splitX = 48 + Math.max(70, Math.min(200, Math.round((visual.len1 / total) * 236)));
+    return (
+      <div className="flex justify-center py-2">
+        <svg
+          viewBox="0 0 332 126"
+          className="w-full max-w-[340px] h-auto"
+          role="img"
+          aria-label={`Đoạn thẳng ${p1}${p3} gồm ${p1}${p2} và ${p2}${p3}`}
+        >
+          <rect
+            x="6"
+            y="6"
+            width="320"
+            height="114"
+            rx="16"
+            fill="#FFF9FB"
+            stroke="#F9C6D9"
+            strokeWidth="1.5"
+          />
+          {/* Top braces */}
+          <path
+            d={`M 48 58 Q ${(48 + splitX) / 2} 36 ${splitX} 58`}
+            fill="none"
+            stroke="#EC4899"
+            strokeWidth="2"
+            strokeDasharray="4 3"
+          />
+          <text
+            x={(48 + splitX) / 2}
+            y="36"
+            textAnchor="middle"
+            fontSize="14"
+            fontWeight="800"
+            fill="#BE185D"
+          >
+            {visual.len1} {visual.unit}
+          </text>
+          <path
+            d={`M ${splitX} 58 Q ${(splitX + 284) / 2} 36 284 58`}
+            fill="none"
+            stroke="#7E22CE"
+            strokeWidth="2"
+            strokeDasharray="4 3"
+          />
+          <text
+            x={(splitX + 284) / 2}
+            y="36"
+            textAnchor="middle"
+            fontSize="14"
+            fontWeight="800"
+            fill="#6B21A8"
+          >
+            {visual.len2} {visual.unit}
+          </text>
+
+          {/* Main line */}
+          <line x1="48" y1="64" x2="284" y2="64" stroke="#3B2335" strokeWidth="3.2" strokeLinecap="round" />
+          {[
+            { x: 48, lbl: p1 },
+            { x: splitX, lbl: p2 },
+            { x: 284, lbl: p3 },
+          ].map((pt) => (
+            <g key={pt.lbl}>
+              <circle cx={pt.x} cy="64" r="5" fill="#E11D74" />
+              <text x={pt.x} y="54" textAnchor="middle" fontSize="14" fontWeight="900" fill="#3B2335">
+                {pt.lbl}
+              </text>
+            </g>
+          ))}
+
+          {/* Bottom total bracket */}
+          <path
+            d="M 48 74 Q 166 100 284 74"
+            fill="none"
+            stroke="#D97706"
+            strokeWidth="2.2"
+          />
+          <text x="166" y="108" textAnchor="middle" fontSize="15" fontWeight="900" fill="#92400E">
+            ? {visual.unit}
+          </text>
+        </svg>
+      </div>
+    );
+  }
+
+  // Cute Flower Logic Puzzle Visual (Đề 2 Tự luận Câu 3)
+  if (visual.kind === 'flower-puzzle') {
+    const { rose, daisy, sunflower } = visual;
+    const eq1 = rose * 3;
+    const eq2 = rose + daisy * 2;
+    const eq3 = daisy - sunflower * 2;
+
+    const RoseIcon = () => (
+      <svg viewBox="0 0 28 28" className="w-7 h-7 inline-block shrink-0" aria-hidden="true">
+        <path d="M14 15 L14 26" stroke="#16A34A" strokeWidth="2.4" strokeLinecap="round" />
+        <path d="M14 21 Q9 19 8 16 Q12 16 14 20" fill="#22C55E" />
+        <path d="M9 12 C9 6 14 4 14 4 C14 4 19 6 19 12 C19 15 16.8 17 14 17 C11.2 17 9 15 9 12 Z" fill="#F43F5E" />
+        <path d="M11 8 L14 12 L17 8" fill="none" stroke="#FFE4E6" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    );
+
+    const DaisyIcon = () => (
+      <svg viewBox="0 0 28 28" className="w-7 h-7 inline-block shrink-0" aria-hidden="true">
+        <path d="M14 16 L14 26" stroke="#16A34A" strokeWidth="2.2" strokeLinecap="round" />
+        {[0, 60, 120, 180, 240, 300].map((deg) => (
+          <circle
+            key={deg}
+            cx={14 + 5.2 * Math.cos((deg * Math.PI) / 180)}
+            cy={11 + 5.2 * Math.sin((deg * Math.PI) / 180)}
+            r="3.4"
+            fill="#C084FC"
+          />
+        ))}
+        <circle cx="14" cy="11" r="3.6" fill="#FDE047" />
+      </svg>
+    );
+
+    const SunIcon = () => (
+      <svg viewBox="0 0 28 28" className="w-7 h-7 inline-block shrink-0" aria-hidden="true">
+        <path d="M14 16 L14 26" stroke="#16A34A" strokeWidth="2.2" strokeLinecap="round" />
+        {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+          <circle
+            key={deg}
+            cx={14 + 5.6 * Math.cos((deg * Math.PI) / 180)}
+            cy={11 + 5.6 * Math.sin((deg * Math.PI) / 180)}
+            r="2.6"
+            fill="#FACC15"
+          />
+        ))}
+        <circle cx="14" cy="11" r="4" fill="#92400E" />
+      </svg>
+    );
+
+    return (
+      <div className="flex justify-center py-2">
+        <div
+          className="w-full max-w-[340px] rounded-2xl border-2 border-[#F8C8DC] bg-[#FFF9FB] px-4 py-3 space-y-2 text-base sm:text-lg font-extrabold text-[#3B2335]"
+          role="img"
+          aria-label="Bài toán đố vui tìm giá trị các bông hoa"
+        >
+          <div className="flex items-center justify-center gap-2">
+            <RoseIcon /> <span>+</span> <RoseIcon /> <span>+</span> <RoseIcon />{' '}
+            <span>=</span> <span className="text-[#E11D74]">{eq1}</span>
+          </div>
+          <div className="flex items-center justify-center gap-2">
+            <RoseIcon /> <span>+</span> <DaisyIcon /> <span>+</span> <DaisyIcon />{' '}
+            <span>=</span> <span className="text-[#7E22CE]">{eq2}</span>
+          </div>
+          <div className="flex items-center justify-center gap-2">
+            <DaisyIcon /> <span>−</span>{' '}
+            <span className="inline-flex items-center -space-x-1.5 bg-[#FEF9C3] px-1.5 py-0.5 rounded-lg border border-[#FDE047]">
+              <SunIcon />
+              <SunIcon />
+            </span>{' '}
+            <span>=</span> <span className="text-[#D97706]">{eq3}</span>
+          </div>
+          <div className="pt-1.5 border-t border-dashed border-[#F8C8DC] flex items-center justify-center gap-2">
+            <SunIcon /> <span>+</span> <RoseIcon /> <span>+</span> <DaisyIcon />{' '}
+            <span>=</span>{' '}
+            <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-[#FFE4EE] text-[#BE185D] border border-[#FF85B3]">
+              ?
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return null;
 };

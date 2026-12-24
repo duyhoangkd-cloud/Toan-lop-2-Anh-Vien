@@ -11,23 +11,27 @@ interface StreakTitlesBarProps {
   compact?: boolean;
 }
 
-const WEEKDAY_VN = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+const WEEKDAY_MON_TO_SUN = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 
-function buildLastSevenDays(studyDaysHistory: string[]) {
-  const days: { key: string; label: string; isToday: boolean; active: boolean }[] = [];
+function buildCurrentWeekMonToSun(studyDaysHistory: string[]) {
   const today = new Date();
-  for (let offset = 6; offset >= 0; offset--) {
-    const d = new Date(today);
-    d.setDate(today.getDate() - offset);
+  const todayKey = getLocalDateKey(today);
+  // JS getDay(): 0 = CN, 1 = T2, ..., 6 = T7 -> offset from Monday (T2 = 0 .. CN = 6)
+  const dayOffsetFromMon = (today.getDay() + 6) % 7;
+  const monday = new Date(today);
+  monday.setDate(today.getDate() - dayOffsetFromMon);
+
+  return WEEKDAY_MON_TO_SUN.map((label, idx) => {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + idx);
     const key = getLocalDateKey(d);
-    days.push({
+    return {
       key,
-      label: offset === 0 ? 'Nay' : WEEKDAY_VN[d.getDay()],
-      isToday: offset === 0,
+      label,
+      isToday: key === todayKey,
       active: studyDaysHistory.includes(key),
-    });
-  }
-  return days;
+    };
+  });
 }
 
 const TitleMedallion: React.FC<{ id: TitleBadgeId; unlocked: boolean }> = ({
@@ -77,9 +81,9 @@ export const StreakTitlesBar: React.FC<StreakTitlesBarProps> = ({
   onEquipTitle,
   compact = false,
 }) => {
-  const days = buildLastSevenDays(progress.studyDaysHistory);
+  const days = buildCurrentWeekMonToSun(progress.studyDaysHistory);
   const badgeStates = evaluateTitleBadges(progress);
-  const studiedToday = days[days.length - 1]?.active ?? false;
+  const studiedToday = days.find((d) => d.isToday)?.active ?? false;
 
   return (
     <section className="bg-white/95 border border-[#F8C8DC] rounded-[28px] p-5 sm:p-6 shadow-[0_10px_28px_rgba(244,114,182,0.11)] space-y-5">
@@ -106,10 +110,10 @@ export const StreakTitlesBar: React.FC<StreakTitlesBarProps> = ({
           </div>
         </div>
 
-        {/* 7-Day Visual Heart Calendar */}
+        {/* 7-Day Visual Heart Calendar (Thứ 2 → Chủ nhật) */}
         <div
           className="flex items-center justify-between sm:justify-end gap-2 sm:gap-2.5"
-          aria-label="Lịch chăm chỉ 7 ngày gần nhất"
+          aria-label="Lịch chăm chỉ từ Thứ 2 đến Chủ nhật"
         >
           {days.map((day) => (
             <div key={day.key} className="flex flex-col items-center gap-1">

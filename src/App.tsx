@@ -48,6 +48,7 @@ import { DinoCollectionView } from './components/DinoCollectionView';
 import { ProgressView } from './components/ProgressView';
 import { RestReminderModal } from './components/RestReminderModal';
 import { StickerArt } from './components/StickerArt';
+import { OfflineIndicator, PWAInstallButton } from './components/PWAInstallControls';
 
 interface ActivePractice {
   planet?: PlanetConfig;
@@ -63,8 +64,8 @@ export default function App() {
     return loaded;
   });
 
-  // 15-minute eye-protection countdown cycle
-  const STUDY_CYCLE_SECONDS = 15 * 60;
+  // 20-minute eye-protection countdown cycle
+  const STUDY_CYCLE_SECONDS = 20 * 60;
   const [activeTab, setActiveTab] = useState<NavTab>('map');
   const [activePractice, setActivePractice] = useState<ActivePractice | null>(null);
   const [studySecondsLeft, setStudySecondsLeft] = useState<number>(STUDY_CYCLE_SECONDS);
@@ -376,8 +377,9 @@ export default function App() {
               })}
             </nav>
 
-            {/* Zone 3: Spendable Gold Stars + Audio + 15:00 Countdown Timer */}
+            {/* Zone 3: Install PWA + Spendable Gold Stars + Audio + 15:00 Countdown Timer */}
             <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
+              <PWAInstallButton />
               <button
                 type="button"
                 onClick={() => handleNavChange('dinos')}
@@ -503,7 +505,7 @@ export default function App() {
                   aria-expanded={timerMenuOpen}
                   aria-haspopup="menu"
                   aria-label={`Đồng hồ buổi học bảo vệ mắt còn ${formattedStudyTimer}`}
-                  title="Bấm để Tạm dừng, Tiếp tục hoặc Đặt lại đồng hồ 15 phút"
+                  title="Bấm để Tạm dừng, Tiếp tục hoặc Đặt lại đồng hồ 20 phút"
                   className={`min-h-[44px] px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-mono font-bold tabular-nums inline-flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap transition-colors border ${
                     timerPaused
                       ? 'bg-[#FFF3C4] hover:bg-[#FDE68A] text-[#92400E] border-[#FCD34D]'
@@ -524,7 +526,7 @@ export default function App() {
                     <div className="px-3 py-1.5 text-xs font-semibold text-[#6E4E66]">
                       {timerPaused
                         ? 'Đồng hồ đang tạm dừng'
-                        : 'Buổi học 15 phút bảo vệ mắt'}
+                        : 'Buổi học 20 phút bảo vệ mắt'}
                     </div>
                     <button
                       type="button"
@@ -551,7 +553,7 @@ export default function App() {
                       className="w-full min-h-[44px] px-3 py-2 rounded-xl hover:bg-[#FFE4EE]/70 text-sm font-bold text-[#6E4E66] inline-flex items-center gap-2.5 transition-colors"
                     >
                       <RotateCcw className="w-4 h-4 text-[#7E22CE]" />
-                      Đặt lại 15:00
+                      Đặt lại 20:00
                     </button>
                   </div>
                 )}
@@ -649,6 +651,9 @@ export default function App() {
           open={restModalOpen}
           onResumeStudy={handleResumeAfterRest}
         />
+
+        {/* OFFLINE MODE INDICATOR */}
+        <OfflineIndicator />
       </div>
     </OutfitProvider>
   );

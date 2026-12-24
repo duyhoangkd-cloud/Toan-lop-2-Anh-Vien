@@ -179,7 +179,7 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
 
         <RobotMascot
           mood="exam"
-          message="Công chúa Ánh Viên ơi, đề thi thử trộn đều cả 6 Lâu đài Học kì 1 giống hệt bài kiểm tra ở trường! Con cứ bình tĩnh làm từng câu, đạt từ 7 điểm trở lên là mở khóa ngay Công Chúa Melody Vương Miện nhé!"
+          message="Công chúa Ánh Viên ơi, đề thi thử đã được làm mới theo đúng cấu trúc Bộ 10 Đề Thi Học Kì 1 Toán 2 (Kết nối tri thức) với hình đếm tứ giác, tờ lịch tháng, tìm x, chuỗi mũi tên và bài toán tư duy! Đạt từ 7 điểm trở lên là mở khóa ngay Công Chúa Melody Vương Miện nhé!"
         />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
@@ -190,7 +190,7 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
                 Đề Khởi Động · 10 câu
               </h2>
               <p className="text-sm text-[#6E4E66] leading-relaxed">
-                Thời gian 15 phút · Phủ đủ 6 Lâu đài Học kì 1 với các dạng trắc nghiệm, điền số, so sánh và hình vẽ trực quan.
+                Thời gian 15 phút · Phủ đủ 6 Lâu đài Học kì 1 gồm cấu tạo số, tìm x, cộng trừ có nhớ, đếm hình tứ giác – tam giác và xem đồng hồ, tờ lịch tháng.
               </p>
             </div>
             <button
@@ -204,12 +204,12 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
 
           <div className="bg-[#FFF3C4]/80 border border-[#FCD34D] rounded-3xl p-6 shadow-sm flex flex-col justify-between gap-5">
             <div className="space-y-2">
-              <p className="text-xs font-bold text-[#92400E]">Chuẩn cấu trúc thi cuối kì</p>
+              <p className="text-xs font-bold text-[#92400E]">Chuẩn Bộ 10 Đề Thi Cuối Kì 1</p>
               <h2 className="text-2xl font-extrabold text-[#3B2335]">
                 Đề Thi Chuẩn · 15 câu
               </h2>
               <p className="text-sm text-[#5C3D2E] leading-relaxed">
-                Thời gian 25 phút · Đầy đủ cộng trừ có nhớ phạm vi 100, tách số qua 10, ki-lô-gam – lít, đường gấp khúc và xem đồng hồ, tờ lịch.
+                Thời gian 25 phút · Đầy đủ cộng trừ với 100, chuỗi mũi tên, tìm x, đổi dm – cm, đường gấp khúc, đếm hình nâng cao, tờ lịch tháng và câu tư duy cuối đề. Mỗi lần thi sinh số mới hoàn toàn!
               </p>
             </div>
             <button

@@ -170,19 +170,19 @@ export const SpaceMapView: React.FC<SpaceMapViewProps> = ({
                     </div>
 
                     <div className="min-w-0 flex-1 space-y-0.5">
-                      <p className="text-xs font-bold text-[#8E6A82]">
+                      <p className="text-sm font-bold text-[#7A5670]">
                         Lâu đài {planet.order}
                       </p>
-                      <h3 className="text-lg font-extrabold text-[#2B1B27] leading-snug">
+                      <h3 className="text-[19px] font-extrabold text-[#2B1B27] leading-snug">
                         {planet.shortName}
                       </h3>
                       <div className="flex items-center gap-2 pt-0.5">
-                        <span className="inline-flex items-center gap-1 text-xs font-extrabold text-[#5E4357] tabular-nums">
+                        <span className="inline-flex items-center gap-1 text-sm font-extrabold text-[#5E4357] tabular-nums">
                           <Star className="w-4 h-4 text-[#F59E0B] fill-[#F59E0B]" />
                           {stars}/3 sao
                         </span>
                         {accuracy !== null && (
-                          <span className="text-xs font-semibold text-[#BE185D] tabular-nums">
+                          <span className="text-sm font-semibold text-[#BE185D] tabular-nums">
                             · Đúng {accuracy}%
                           </span>
                         )}
@@ -191,10 +191,10 @@ export const SpaceMapView: React.FC<SpaceMapViewProps> = ({
                   </div>
 
                   {/* Subtitle & Skills */}
-                  <p className="text-sm text-[#5E4357] leading-relaxed">
+                  <p className="text-[15px] sm:text-base font-medium text-[#4A2F43] leading-relaxed">
                     {planet.subtitle}
                   </p>
-                  <p className="text-xs text-[#8E6A82] leading-relaxed">
+                  <p className="text-sm sm:text-[15px] text-[#66465D] leading-relaxed">
                     {planet.skills.join(' · ')}
                   </p>
                 </div>
@@ -207,7 +207,7 @@ export const SpaceMapView: React.FC<SpaceMapViewProps> = ({
                       soundEngine.playClick();
                       onStartPlanet(planet, true);
                     }}
-                    className="min-h-[46px] px-3 py-2 rounded-xl bg-[#FFF3C4] hover:bg-[#FDE68A] border border-[#F5CBA7] text-[#B03A5B] font-bold text-sm inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+                    className="min-h-[46px] px-3 py-2 rounded-xl bg-[#FFF3C4] hover:bg-[#FDE68A] border border-[#F5CBA7] text-[#B03A5B] font-bold text-[15px] inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
                   >
                     <BookOpen className="w-4 h-4 text-[#B45309]" />
                     Mẹo nhanh
@@ -218,7 +218,7 @@ export const SpaceMapView: React.FC<SpaceMapViewProps> = ({
                       soundEngine.playClick();
                       onStartPlanet(planet, false);
                     }}
-                    className="min-h-[46px] px-3 py-2 rounded-xl bg-[#FF5C8D] hover:bg-[#EC407A] text-white font-bold text-sm shadow-[0_4px_10px_rgba(255,92,141,0.28)] inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+                    className="min-h-[46px] px-3 py-2 rounded-xl bg-[#FF5C8D] hover:bg-[#EC407A] text-white font-bold text-[15px] shadow-[0_4px_10px_rgba(255,92,141,0.28)] inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
                   >
                     <Play className="w-4 h-4 fill-white" />
                     Luyện tập
@@ -290,13 +290,13 @@ export const SpaceMapView: React.FC<SpaceMapViewProps> = ({
               >
                 <PinkRibbonBow className="w-7 h-6 absolute -top-2 -right-1.5" />
                 <div>
-                  <div className="text-xs font-bold text-[#7E22CE] mb-1">
+                  <div className="text-sm font-bold text-[#7E22CE] mb-1">
                     Học kì 2 · Mở rộng
                   </div>
-                  <h3 className="text-base font-extrabold text-[#2B1B27] leading-snug">
+                  <h3 className="text-[17px] font-extrabold text-[#2B1B27] leading-snug">
                     {planet.name}
                   </h3>
-                  <p className="text-xs text-[#6E4E66] mt-1 leading-relaxed">
+                  <p className="text-sm text-[#5A3D53] mt-1.5 leading-relaxed">
                     {planet.subtitle}
                   </p>
                 </div>
@@ -307,7 +307,7 @@ export const SpaceMapView: React.FC<SpaceMapViewProps> = ({
                       soundEngine.playClick();
                       onStartPlanet(planet, true);
                     }}
-                    className="flex-1 min-h-[44px] px-2.5 py-2 rounded-xl bg-white border border-[#E9D5FF] text-xs font-bold text-[#581C87] hover:bg-[#F3E8FF] transition-colors whitespace-nowrap"
+                    className="flex-1 min-h-[44px] px-2.5 py-2 rounded-xl bg-white border border-[#E9D5FF] text-sm font-bold text-[#581C87] hover:bg-[#F3E8FF] transition-colors whitespace-nowrap"
                   >
                     Xem mẹo
                   </button>
@@ -317,7 +317,7 @@ export const SpaceMapView: React.FC<SpaceMapViewProps> = ({
                       soundEngine.playClick();
                       onStartPlanet(planet, false);
                     }}
-                    className="flex-1 min-h-[44px] px-2.5 py-2 rounded-xl bg-[#7E22CE] hover:bg-[#6B21A8] text-white text-xs font-bold transition-colors whitespace-nowrap"
+                    className="flex-1 min-h-[44px] px-2.5 py-2 rounded-xl bg-[#7E22CE] hover:bg-[#6B21A8] text-white text-sm font-bold transition-colors whitespace-nowrap"
                   >
                     Thử 5 câu
                   </button>

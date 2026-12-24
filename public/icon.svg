@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="28" fill="#FFE4EE" />
+  <circle cx="64" cy="64" r="52" fill="#FFF5F8" />
+  <!-- Cute Princess Melody ears -->
+  <ellipse cx="44" cy="36" rx="11" ry="26" transform="rotate(-14 44 36)" fill="#FF85B3" stroke="#BE185D" stroke-width="3.5" />
+  <ellipse cx="84" cy="36" rx="11" ry="26" transform="rotate(14 84 36)" fill="#FF85B3" stroke="#BE185D" stroke-width="3.5" />
+  <!-- Mini golden crown -->
+  <path d="M50 42 L54 24 L64 33 L74 24 L78 42 Z" fill="#FACC15" stroke="#B45309" stroke-width="3" stroke-linejoin="round" />
+  <!-- Hood & Face -->
+  <ellipse cx="64" cy="74" rx="34" ry="28" fill="#FF85B3" stroke="#BE185D" stroke-width="3.5" />
+  <ellipse cx="64" cy="77" rx="24" ry="19" fill="#FFFFFF" stroke="#BE185D" stroke-width="2.5" />
+  <!-- Eyes, nose & smile -->
+  <circle cx="53" cy="75" r="3.6" fill="#3B2335" />
+  <circle cx="75" cy="75" r="3.6" fill="#3B2335" />
+  <ellipse cx="64" cy="80" rx="3.4" ry="2.4" fill="#FACC15" />
+  <path d="M59 85 Q64 90 69 85" fill="none" stroke="#3B2335" stroke-width="2.6" stroke-linecap="round" />
+  <!-- Signature pink bow -->
+  <ellipse cx="55" cy="48" rx="9" ry="5.5" fill="#FF5C8D" stroke="#9D174D" stroke-width="2" />
+  <ellipse cx="73" cy="48" rx="9" ry="5.5" fill="#FF5C8D" stroke="#9D174D" stroke-width="2" />
+  <circle cx="64" cy="48" r="4.5" fill="#FDE047" stroke="#B45309" stroke-width="1.8" />
+</svg>

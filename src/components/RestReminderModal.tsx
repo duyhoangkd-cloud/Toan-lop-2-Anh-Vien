@@ -41,7 +41,7 @@ export const RestReminderModal: React.FC<RestReminderModalProps> = ({
         <RobotMascot
           mood="sleepy"
           size="lg"
-          message="Buổi học 15 phút của Công chúa Ánh Viên đã hoàn thành rồi! Con đứng dậy vươn vai, uống ngụm nước mát và nhìn ra xa cho đôi mắt nghỉ ngơi nhé!"
+          message="Buổi học 20 phút của Công chúa Ánh Viên đã hoàn thành rồi! Con đứng dậy vươn vai, uống ngụm nước mát và nhìn ra xa cho đôi mắt nghỉ ngơi nhé!"
         />
 
         <div className="bg-[#F3E8FF] border border-[#DDD6FE] rounded-2xl p-4 text-center">
@@ -66,7 +66,7 @@ export const RestReminderModal: React.FC<RestReminderModalProps> = ({
           }}
           className="w-full min-h-[54px] px-4 py-3 rounded-2xl bg-[#E11D74] hover:bg-[#BE185D] text-white font-bold text-base shadow-sm active:scale-[0.98] transition-all"
         >
-          Nghỉ xong rồi, học tiếp (+15 phút)
+          Nghỉ xong rồi, học tiếp (+20 phút)
         </button>
       </div>
     </div>
