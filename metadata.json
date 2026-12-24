@@ -1,0 +1,8 @@
+{
+  "name": "Melody Ánh Viên: Toán Lớp 2",
+  "description": "Ứng dụng học và ôn thi Toán 2 (Kết nối tri thức với cuộc sống) theo chủ đề Melody dành riêng cho Công chúa Ánh Viên.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
