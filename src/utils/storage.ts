@@ -79,6 +79,8 @@ export const DEFAULT_PROGRESS: ButChiProgress = {
   equippedTitleId: null,
   mistakeLog: {},
   planetStats: {},
+  vietnameseStats: {},
+  englishStats: {},
   examHistory: [],
   soundEnabled: true,
   musicEnabled: true,
@@ -156,6 +158,14 @@ export function loadProgress(): ButChiProgress {
       equippedTitleId: parsed.equippedTitleId ?? null,
       mistakeLog: parsed.mistakeLog ?? {},
       planetStats: parsed.planetStats ?? {},
+      vietnameseStats:
+        parsed.vietnameseStats && typeof parsed.vietnameseStats === 'object'
+          ? parsed.vietnameseStats
+          : {},
+      englishStats:
+        parsed.englishStats && typeof parsed.englishStats === 'object'
+          ? parsed.englishStats
+          : {},
       unlockedDinos: Array.isArray(parsed.unlockedDinos) ? parsed.unlockedDinos : [],
       examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : [],
       soundEnabled:
@@ -261,6 +271,90 @@ export function recordPracticeResult(
 
   saveProgress(next);
   return { next, earnedStars, goldStarsAwarded, newlyUnlockedDino };
+}
+
+export function recordVietnameseResult(
+  prev: ButChiProgress,
+  unitId: string,
+  completedQuestions: number,
+  totalQuestions: number
+): {
+  next: ButChiProgress;
+  earnedStars: number;
+  goldStarsAwarded: number;
+} {
+  const ratio = totalQuestions > 0 ? completedQuestions / totalQuestions : 0;
+  const earnedStars = ratio >= 0.85 ? 3 : ratio >= 0.55 ? 2 : ratio >= 0.25 ? 1 : 0;
+  const goldStarsAwarded = earnedStars === 3 ? 5 : earnedStars === 2 ? 3 : earnedStars === 1 ? 2 : 1;
+
+  const existing = prev.vietnameseStats[unitId] ?? {
+    completedQuestions: 0,
+    totalQuestions,
+    stars: 0,
+    sessionsCompleted: 0,
+  };
+
+  const next = recordStudyDayActivity({
+    ...prev,
+    totalStars: prev.totalStars + goldStarsAwarded,
+    goldStars: prev.goldStars + goldStarsAwarded,
+    totalCorrect: prev.totalCorrect + completedQuestions,
+    totalAnswered: prev.totalAnswered + totalQuestions,
+    vietnameseStats: {
+      ...prev.vietnameseStats,
+      [unitId]: {
+        completedQuestions: Math.max(existing.completedQuestions, completedQuestions),
+        totalQuestions,
+        stars: Math.max(existing.stars, earnedStars),
+        sessionsCompleted: existing.sessionsCompleted + 1,
+      },
+    },
+  });
+
+  saveProgress(next);
+  return { next, earnedStars, goldStarsAwarded };
+}
+
+export function recordEnglishResult(
+  prev: ButChiProgress,
+  unitId: string,
+  completedQuestions: number,
+  totalQuestions: number
+): {
+  next: ButChiProgress;
+  earnedStars: number;
+  goldStarsAwarded: number;
+} {
+  const ratio = totalQuestions > 0 ? completedQuestions / totalQuestions : 0;
+  const earnedStars = ratio >= 0.85 ? 3 : ratio >= 0.55 ? 2 : ratio >= 0.25 ? 1 : 0;
+  const goldStarsAwarded = earnedStars === 3 ? 5 : earnedStars === 2 ? 3 : earnedStars === 1 ? 2 : 1;
+
+  const existing = prev.englishStats?.[unitId] ?? {
+    completedQuestions: 0,
+    totalQuestions,
+    stars: 0,
+    sessionsCompleted: 0,
+  };
+
+  const next = recordStudyDayActivity({
+    ...prev,
+    totalStars: prev.totalStars + goldStarsAwarded,
+    goldStars: prev.goldStars + goldStarsAwarded,
+    totalCorrect: prev.totalCorrect + completedQuestions,
+    totalAnswered: prev.totalAnswered + totalQuestions,
+    englishStats: {
+      ...(prev.englishStats ?? {}),
+      [unitId]: {
+        completedQuestions: Math.max(existing.completedQuestions, completedQuestions),
+        totalQuestions,
+        stars: Math.max(existing.stars, earnedStars),
+        sessionsCompleted: existing.sessionsCompleted + 1,
+      },
+    },
+  });
+
+  saveProgress(next);
+  return { next, earnedStars, goldStarsAwarded };
 }
 
 export function recordMistakeReviewResult(

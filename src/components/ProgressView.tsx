@@ -13,6 +13,7 @@ import { DINO_COLLECTION, TERM_1_PLANETS, getPlanetById } from '../data/curricul
 import { soundEngine } from '../utils/sound';
 import { StarConstellationChart } from './StarConstellationChart';
 import { RobotMascot } from './RobotMascot';
+import { usePersonalization } from '../context/PersonalizationContext';
 
 interface ProgressViewProps {
   progress: ButChiProgress;
@@ -34,6 +35,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
   onOpenRewards,
   onResetProgress,
 }) => {
+  const { childName, titledChildName, themeConfig } = usePersonalization();
   const [confirmReset, setConfirmReset] = useState(false);
 
   const overallAccuracy =
@@ -55,8 +57,8 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
       {/* Title & Rewards shortcut */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <p className="text-sm font-bold text-[#BE185D]">
-            Tổng kết tiến độ học tập dành riêng cho Công chúa Ánh Viên & Bố Mẹ
+          <p className={`text-sm font-bold ${themeConfig.accentText}`}>
+            Tổng kết tiến độ học tập dành riêng cho {titledChildName} & Bố Mẹ
           </p>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#3B2335] mt-0.5">
             Tổng Kết Tiến Độ & Ôn Câu Sai
@@ -123,14 +125,14 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
       />
 
       {/* FREQUENT MISTAKE TOPICS + "ÔN LẠI CÂU SAI" SMART GENERATOR */}
-      <section className="bg-[#FFF9FB] border border-[#F9C6D9] rounded-3xl p-5 sm:p-6 shadow-sm space-y-5">
+      <section className={`bg-[#FFF9FB] border ${themeConfig.softBorder} rounded-3xl p-5 sm:p-6 shadow-sm space-y-5`}>
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
-            <p className="text-xs sm:text-sm font-bold text-[#BE185D]">
-              Melody tự động tổng hợp các dạng toán Ánh Viên cần rèn thêm
+            <p className={`text-xs sm:text-sm font-bold ${themeConfig.accentText}`}>
+              {themeConfig.companionName} tự động tổng hợp các dạng toán {childName} cần rèn thêm
             </p>
             <h2 className="text-xl sm:text-2xl font-extrabold text-[#3B2335]">
-              Các dạng bài tập Ánh Viên hay làm sai
+              Các dạng bài tập {childName} hay làm sai
             </h2>
           </div>
 
@@ -143,9 +145,9 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
                   planetId: m.planetId,
                   topicTag: m.topicTag,
                 }));
-                onStartMistakeReview('Ôn lại câu sai cùng Melody', topTargets);
+                onStartMistakeReview(`Ôn lại câu sai cùng ${themeConfig.companionName}`, topTargets);
               }}
-              className="w-full md:w-auto min-h-[52px] px-6 py-3 rounded-2xl bg-[#E11D74] hover:bg-[#BE185D] text-white font-bold text-base shadow-sm active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
+              className={`w-full md:w-auto min-h-[52px] px-6 py-3 rounded-2xl ${themeConfig.primaryBtn} text-white font-bold text-base shadow-sm active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0`}
             >
               <RefreshCw className="w-5 h-5" />
               Ôn lại câu sai ({frequentMistakes.length} dạng)
@@ -154,13 +156,13 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
         </div>
 
         {frequentMistakes.length === 0 ? (
-          <div className="bg-[#FFE4EE]/45 border border-[#F9C6D9] rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className={`${themeConfig.softBg} border ${themeConfig.softBorder} rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4`}>
             <div className="space-y-1">
-              <p className="text-base font-bold text-[#BE185D]">
+              <p className={`text-base font-bold ${themeConfig.accentText}`}>
                 Chưa ghi nhận dạng bài làm sai nào!
               </p>
               <p className="text-sm text-[#6E4E66]">
-                Khi Công chúa Ánh Viên luyện tập hoặc làm Đề Thi Thử HK1, bất kỳ dạng bài nào làm nhầm sẽ tự động lưu vào đây để Melody tạo đề luyện lại tương tự.
+                Khi {titledChildName} luyện tập hoặc làm Đề Thi Thử HK1, bất kỳ dạng bài nào làm nhầm sẽ tự động lưu vào đây để {themeConfig.companionName} tạo đề luyện lại tương tự.
               </p>
             </div>
             <button
@@ -324,7 +326,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
 
         {progress.examHistory.length === 0 ? (
           <p className="text-sm text-[#6E4E66] py-3">
-            Công chúa Ánh Viên chưa làm Đề Thi Thử Học Kì 1 nào. Bấm "Làm đề mới" để thử sức ngay nhé!
+            {titledChildName} chưa làm Đề Thi Thử Học Kì 1 nào. Bấm "Làm đề mới" để thử sức ngay nhé!
           </p>
         ) : (
           <div className="divide-y divide-[#FFE4EE]">
@@ -366,7 +368,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
 
       {/* Safe progress reset */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 text-sm text-[#6E4E66]">
-        <span>Dữ liệu học tập và phần thưởng của Công chúa Ánh Viên được lưu tự động trên thiết bị này.</span>
+        <span>Dữ liệu học tập và phần thưởng của {titledChildName} được lưu tự động trên thiết bị này.</span>
         {!confirmReset ? (
           <button
             type="button"

@@ -28,6 +28,7 @@ import { DinoAvatar } from './DinoAvatar';
 import { FireworksOverlay } from './FireworksOverlay';
 import { RobotDemoModal } from './RobotDemoModal';
 import { PinkRibbonBow } from './PinkRibbonBow';
+import { usePersonalization } from '../context/PersonalizationContext';
 
 export interface MistakeReviewConfig {
   title: string;
@@ -95,6 +96,7 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
   onCompletePlanet,
   onCompleteMistakeReview,
 }) => {
+  const { childName, titledChildName, themeConfig, t } = usePersonalization();
   const isMistakeMode = Boolean(mistakeReview);
   const questionCount = isMistakeMode
     ? Math.min(8, Math.max(5, (mistakeReview?.targets.length ?? 2) * 2))
@@ -142,7 +144,7 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
     [currentQuestion]
   );
   const sessionTitle = isMistakeMode
-    ? mistakeReview?.title ?? 'Ôn lại câu sai cùng Melody'
+    ? t(mistakeReview?.title ?? 'Ôn lại câu sai cùng Melody')
     : planet?.name ?? 'Luyện tập Toán 2';
 
   const { robotMood, robotMessage } = useMemo<{
@@ -406,15 +408,15 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
           </div>
 
           <div>
-            <p className="text-sm font-bold text-[#BE185D]">{sessionTitle}</p>
+            <p className={`text-sm font-bold ${themeConfig.accentText}`}>{sessionTitle}</p>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-[#2B1B27] mt-1">
               {isMistakeMode
-                ? 'Hoan hô Công chúa Ánh Viên đã sửa lỗi sai rất cừ!'
+                ? `Hoan hô ${titledChildName} đã sửa lỗi sai rất cừ!`
                 : summaryData.earnedStars === 3
-                ? 'Xuất sắc quá Công chúa Ánh Viên ơi!'
+                ? `Xuất sắc quá ${titledChildName} ơi!`
                 : summaryData.earnedStars >= 2
-                ? 'Chúc mừng Ánh Viên hoàn thành Lâu đài Kẹo Ngọt!'
-                : 'Công chúa Ánh Viên cố gắng rất tốt! Luyện thêm 1 vòng nữa nhé!'}
+                ? `Chúc mừng ${childName} hoàn thành bài học thật xuất sắc!`
+                : `${titledChildName} cố gắng rất tốt! Luyện thêm 1 vòng nữa nhé!`}
             </h2>
           </div>
 
@@ -448,9 +450,9 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
             <div className="bg-[#FFE4EE]/75 border border-[#FF85B3] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4 text-left">
               <DinoAvatar dino={unlockedDinoObj} unlocked size="md" />
               <div className="space-y-1 text-center sm:text-left">
-                <p className="text-xs font-bold text-[#BE185D] inline-flex items-center gap-1">
+                <p className={`text-xs font-bold ${themeConfig.accentText} inline-flex items-center gap-1`}>
                   <Heart className="w-3.5 h-3.5 fill-[#FF5C9D] text-[#E11D74]" />
-                  Hộp quà nơ hồng vừa mở cho Công chúa Ánh Viên!
+                  Hộp quà vừa mở cho {titledChildName}!
                 </p>
                 <h3 className="text-xl font-extrabold text-[#2B1B27]">
                   {unlockedDinoObj.name}
@@ -463,7 +465,7 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
           {/* Direct invite to spend earned Gold Stars */}
           <div className="bg-[#FFF3C4]/80 border border-[#FCD34D] rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-left">
             <div className="text-sm font-medium text-[#78350F]">
-              Công chúa Ánh Viên vừa nhận <strong>+{summaryData.goldStarsAwarded} sao vàng</strong> để đổi Huy hiệu Kẹo Ngọt và Tủ đồ cho Melody!
+              {titledChildName} vừa nhận <strong>+{summaryData.goldStarsAwarded} sao vàng</strong> để mở Hộp Quà Bất Ngờ & đổi quà thật từ bố mẹ!
             </div>
             <button
               type="button"
@@ -502,18 +504,18 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
         {missedList.length > 0 && (
           <div className="bg-white/95 border border-[#F8C8DC] rounded-3xl p-5 sm:p-6 space-y-4">
             <h3 className="text-lg font-extrabold text-[#2B1B27]">
-              Công chúa Ánh Viên xem lại {missedList.length} câu cần lưu ý nhé
+              {titledChildName} xem lại {missedList.length} câu cần lưu ý nhé
             </h3>
             <div className="divide-y divide-[#FFE4EE]">
               {missedList.map((q, i) => (
                 <div key={q.id} className="py-3.5 first:pt-0 last:pb-0 space-y-1.5">
                   <p className="text-sm font-bold text-[#2B1B27]">
-                    {i + 1}. {q.prompt}
+                    {i + 1}. {t(q.prompt)}
                   </p>
                   <p className="text-sm text-[#047857] font-semibold">
                     Đáp án đúng: {q.answer} {q.inputUnit ?? ''}
                   </p>
-                  <p className="text-sm text-[#6E4E66]">{q.explanation}</p>
+                  <p className="text-sm text-[#6E4E66]">{t(q.explanation)}</p>
                 </div>
               ))}
             </div>
@@ -619,17 +621,17 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
               <div className="bg-[#FFF8DC] border border-[#F5CBA7] rounded-2xl p-4 space-y-2 animate-pop shadow-xs">
                 <div className="flex items-center gap-2 text-sm font-bold text-[#92400E]">
                   <Lightbulb className="w-4 h-4 shrink-0" />
-                  Gợi ý ngọt ngào từ Melody
+                  Gợi ý từ {themeConfig.companionName}
                 </div>
                 <p className="text-sm sm:text-[15px] text-[#3B2335] leading-relaxed">
-                  {currentQuestion.hint}
+                  {t(currentQuestion.hint)}
                 </p>
                 {status === 'wrong' && (
                   <div className="flex flex-wrap gap-2.5 pt-2">
                     <button
                       type="button"
                       onClick={handleRetry}
-                      className="min-h-[44px] px-4 py-2 rounded-xl bg-[#FF5C8D] hover:bg-[#EC407A] text-white text-sm font-bold transition-colors"
+                      className={`min-h-[44px] px-4 py-2 rounded-xl ${themeConfig.primaryBtn} text-white text-sm font-bold transition-colors`}
                     >
                       Chọn lại đáp án
                     </button>
@@ -644,7 +646,7 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
                           className="min-h-[44px] px-4 py-2 rounded-xl bg-[#7E22CE] hover:bg-[#6B21A8] text-white text-sm font-bold shadow-xs transition-colors inline-flex items-center justify-center gap-1.5"
                         >
                           <Film className="w-4 h-4 shrink-0" />
-                          Xem Melody giải mẫu
+                          Xem hướng dẫn giải mẫu
                         </button>
                         <button
                           type="button"
@@ -663,8 +665,8 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
             {(status === 'correct' || revealedSolution) && (
               <div className="bg-[#ECFDF5]/95 border border-[#6EE7B7] rounded-2xl p-4 sm:p-5 space-y-3 animate-pop shadow-xs">
                 <p className="text-sm sm:text-[15px] text-[#065F46] font-medium leading-relaxed">
-                  <strong className="font-bold">Melody giải thích:</strong>{' '}
-                  {currentQuestion.explanation}
+                  <strong className="font-bold">{themeConfig.companionName} giải thích:</strong>{' '}
+                  {t(currentQuestion.explanation)}
                 </p>
                 <div className="flex flex-col sm:flex-row gap-2.5">
                   <button
@@ -676,12 +678,12 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
                     className="sm:flex-1 min-h-[48px] px-4 py-2 rounded-xl bg-[#F3E8FF] hover:bg-[#E9D5FF] border border-[#DDD6FE] text-[#581C87] font-bold text-sm sm:text-[15px] active:scale-[0.98] transition-all flex items-center justify-center gap-2"
                   >
                     <Film className="w-4 h-4 shrink-0" />
-                    Xem Melody giải mẫu
+                    Xem hướng dẫn giải mẫu
                   </button>
                   <button
                     type="button"
                     onClick={handleNext}
-                    className="sm:flex-1 min-h-[48px] px-4 py-2 rounded-xl bg-[#FF5C8D] hover:bg-[#EC407A] text-white font-bold text-sm sm:text-base shadow-sm active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+                    className={`sm:flex-1 min-h-[48px] px-4 py-2 rounded-xl ${themeConfig.primaryBtn} text-white font-bold text-sm sm:text-base shadow-sm active:scale-[0.98] transition-all flex items-center justify-center gap-2`}
                   >
                     {idx < questions.length - 1
                       ? 'Câu tiếp theo'
@@ -700,10 +702,10 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
                     soundEngine.playClick();
                     setShowHint(true);
                   }}
-                  className="min-h-[40px] px-4 py-1.5 rounded-xl bg-white/75 border border-[#F8C8DC] text-sm font-bold text-[#6E4E66] hover:text-[#2B1B27] hover:bg-white inline-flex items-center gap-1.5 transition-colors"
+                  className={`min-h-[40px] px-4 py-1.5 rounded-xl bg-white/75 border ${themeConfig.softBorder} text-sm font-bold text-[#6E4E66] hover:text-[#2B1B27] hover:bg-white inline-flex items-center gap-1.5 transition-colors`}
                 >
                   <Lightbulb className="w-4 h-4 text-[#D97706]" />
-                  Cần Melody gợi ý?
+                  Cần gợi ý?
                 </button>
               </div>
             )}

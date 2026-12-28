@@ -24,6 +24,9 @@ import { RobotMascot } from './RobotMascot';
 import { QuestionCard } from './QuestionCard';
 import { DinoAvatar } from './DinoAvatar';
 import { FireworksOverlay } from './FireworksOverlay';
+import { usePersonalization } from '../context/PersonalizationContext';
+
+export type ExamPhase = 'setup' | 'running' | 'report';
 
 interface MockExamViewProps {
   onFinishExam: (
@@ -37,9 +40,9 @@ interface MockExamViewProps {
     targets: { planetId: PlanetId; topicTag: string }[]
   ) => void;
   onExitToMap: () => void;
+  embedded?: boolean;
+  onPhaseChange?: (phase: ExamPhase) => void;
 }
-
-type ExamPhase = 'setup' | 'running' | 'report';
 
 function formatClock(sec: number): string {
   const m = Math.floor(sec / 60);
@@ -52,12 +55,25 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
   onReviewPlanet,
   onStartMistakeReview,
   onExitToMap,
+  embedded = false,
+  onPhaseChange,
 }) => {
   const [phase, setPhase] = useState<ExamPhase>('setup');
+  const { childName, titledChildName, themeConfig, t } = usePersonalization();
   const [examSize, setExamSize] = useState<10 | 15>(10);
   const [questions, setQuestions] = useState<MathQuestion[]>([]);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [currentIdx, setCurrentIdx] = useState(0);
+
+  useEffect(() => {
+    onPhaseChange?.(phase);
+  }, [phase, onPhaseChange]);
+
+  useEffect(() => {
+    return () => {
+      onPhaseChange?.('setup');
+    };
+  }, [onPhaseChange]);
 
   const [totalSec, setTotalSec] = useState(15 * 60);
   const [remainingSec, setRemainingSec] = useState(15 * 60);
@@ -167,13 +183,19 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
   // PHASE 1: SETUP
   if (phase === 'setup') {
     return (
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-9 space-y-6 animate-pop">
+      <div
+        className={
+          embedded
+            ? 'space-y-6 animate-pop'
+            : 'max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-9 space-y-6 animate-pop'
+        }
+      >
         <div>
           <p className="text-sm font-bold text-[#BE185D]">
             Lâu Đài Hoàng Gia · Đề Thi Thử Cuối Học Kì 1 Toán 2
           </p>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#3B2335] mt-1">
-            Thử sức Đề Thi Học Kì 1 cùng Công chúa Ánh Viên
+            Thử sức Đề Thi Học Kì 1 cùng {titledChildName}
           </h1>
         </div>
 
@@ -392,7 +414,7 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
                   className="w-full min-h-[50px] rounded-2xl bg-[#7E22CE] hover:bg-[#6B21A8] text-white font-bold text-base shadow-sm flex items-center justify-center gap-2"
                 >
                   <Send className="w-4 h-4" />
-                  Công chúa Ánh Viên đã làm hết {questions.length} câu — Nộp bài ngay!
+                  {titledChildName} đã làm hết {questions.length} câu — Nộp bài ngay!
                 </button>
               )}
 
@@ -400,7 +422,7 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
               {confirmSubmit && (
                 <div className="bg-[#FFF3C4] border border-[#F5CBA7] rounded-2xl p-4 sm:p-5 space-y-3 animate-pop">
                   <p className="text-sm sm:text-base font-bold text-[#78350F]">
-                    Công chúa Ánh Viên còn {questions.length - answeredCount} câu chưa điền đáp án. Con có muốn kiểm tra lại không?
+                    {titledChildName} còn {questions.length - answeredCount} câu chưa điền đáp án. Con có muốn kiểm tra lại không?
                   </p>
                   <div className="flex flex-wrap gap-2.5">
                     <button
@@ -447,7 +469,13 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
   const melodyCrownFriend = DINO_COLLECTION.find((d) => d.id === 'dino-trex');
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-6 sm:py-8 space-y-6 animate-pop">
+    <div
+      className={
+        embedded
+          ? 'space-y-6 animate-pop'
+          : 'max-w-3xl mx-auto px-4 py-6 sm:py-8 space-y-6 animate-pop'
+      }
+    >
       <FireworksOverlay active={scoreTen >= 7} mode="full" />
 
       {/* Score Card */}
@@ -475,10 +503,10 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
 
         <h2 className="text-xl sm:text-2xl font-extrabold text-[#3B2335]">
           {scoreTen >= 9
-            ? 'Quá đỉnh Công chúa Ánh Viên ơi! Con sẵn sàng đạt điểm 10 Học kì 1 rồi!'
+            ? `Quá đỉnh ${titledChildName} ơi! Con sẵn sàng đạt điểm 10 Học kì 1 rồi!`
             : scoreTen >= 7
-            ? 'Tuyệt vời Ánh Viên ơi! Kết quả rất chắc chắn, chỉ cần ôn nhẹ vài câu bên dưới!'
-            : 'Công chúa Ánh Viên đã rất cố gắng! Mình xem lại lời giải cùng Melody rồi ôn lại Lâu đài nhé!'}
+            ? `Tuyệt vời ${childName} ơi! Kết quả rất chắc chắn, chỉ cần ôn nhẹ vài câu bên dưới!`
+            : `${titledChildName} đã rất cố gắng! Mình xem lại lời giải cùng ${themeConfig.companionName} rồi ôn lại bài nhé!`}
         </h2>
 
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm font-semibold text-[#6E4E66] tabular-nums">
@@ -528,10 +556,10 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 className="text-lg font-extrabold text-[#3B2335]">
-                Lời khuyên dịu dàng từ Melody cho Ánh Viên
+                Lời khuyên dịu dàng từ {themeConfig.companionName} cho {childName}
               </h3>
               <p className="text-sm text-[#5C3D2E]">
-                Melody đã lưu lại các dạng câu con làm nhầm để mình rèn luyện thêm bằng câu hỏi tương tự nhé!
+                {themeConfig.companionName} đã lưu lại các dạng câu con làm nhầm để mình rèn luyện thêm bằng câu hỏi tương tự nhé!
               </p>
             </div>
             <button
@@ -592,11 +620,11 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
                     Câu {i + 1} · {rec.question.topicTag}
                   </div>
                   <p className="text-sm sm:text-base font-bold text-[#3B2335] whitespace-pre-line">
-                    {rec.question.prompt}
+                    {t(rec.question.prompt)}
                   </p>
                   <div className="text-sm flex flex-wrap gap-x-4 gap-y-1 pt-0.5">
                     <span className={rec.isCorrect ? 'text-[#047857] font-semibold' : 'text-[#BE123C] font-semibold'}>
-                      Ánh Viên chọn: {rec.userAnswer || '(Chưa trả lời)'}
+                      {childName} chọn: {rec.userAnswer || '(Chưa trả lời)'}
                     </span>
                     {!rec.isCorrect && (
                       <span className="text-[#047857] font-bold">
@@ -606,7 +634,7 @@ export const MockExamView: React.FC<MockExamViewProps> = ({
                   </div>
                   {!rec.isCorrect && (
                     <p className="text-sm text-[#6E4E66] leading-relaxed">
-                      {rec.question.explanation}
+                      {t(rec.question.explanation)}
                     </p>
                   )}
                 </div>

@@ -4,6 +4,7 @@ import { MathQuestion } from '../types';
 import { MathVisual } from './MathVisual';
 import { PinkRibbonBow } from './PinkRibbonBow';
 import { soundEngine, speechReader } from '../utils/sound';
+import { usePersonalization } from '../context/PersonalizationContext';
 
 interface QuestionCardProps {
   question: MathQuestion;
@@ -41,6 +42,8 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
   const speechId = `q-${question.id}`;
   const [isSpeaking, setIsSpeaking] = useState(false);
   const speechSupported = speechReader.isSupported();
+  const { themeConfig, t } = usePersonalization();
+  const personalizedPrompt = t(question.prompt);
 
   // Keep local speaking state synced & stop reading automatically when question changes
   useEffect(() => {
@@ -57,7 +60,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
   }, [speechId]);
 
   const handleToggleSpeak = () => {
-    let textToRead = question.prompt;
+    let textToRead = personalizedPrompt;
     if (question.type === 'compare' && question.compareLeft && question.compareRight) {
       textToRead += `. So sánh ${question.compareLeft} với ${question.compareRight}`;
     } else if (question.type === 'mcq' && question.options && question.options.length > 0) {
@@ -97,9 +100,9 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
   const subtitleText = headerSubtitle ?? question.topicTag;
 
   return (
-    <div className="bg-white/95 border border-[#F8C8DC] rounded-[28px] p-5 sm:p-7 shadow-[0_12px_32px_rgba(244,114,182,0.14)] space-y-5">
+    <div className={`bg-white/95 border ${themeConfig.softBorder} rounded-[28px] p-5 sm:p-7 shadow-[0_12px_32px_rgba(15,23,42,0.08)] space-y-5`}>
       {/* Top Card Header matching screenshot: Toán Lớp 2 + Lesson subtitle + divider */}
-      <div className="flex items-start justify-between gap-3 pb-3.5 border-b border-[#FCE4EE]">
+      <div className="flex items-start justify-between gap-3 pb-3.5 border-b border-slate-100">
         <div className="space-y-0.5 min-w-0">
           <h1 className="font-display text-2xl sm:text-[26px] font-extrabold text-[#2B1B27] leading-tight tracking-tight">
             {headerTitle}
@@ -107,7 +110,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
           <p className="text-sm sm:text-[15px] font-semibold text-[#5E4357] leading-snug">
             {subtitleText}
             {question.topicTag && subtitleText !== question.topicTag && (
-              <span className="text-[#BE185D]"> · {question.topicTag}</span>
+              <span className={themeConfig.accentText}> · {question.topicTag}</span>
             )}
           </p>
         </div>
@@ -120,8 +123,8 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
             title={isSpeaking ? 'Dừng đọc' : 'Nghe đọc đề bài'}
             className={`min-h-[40px] px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap transition-colors ${
               isSpeaking
-                ? 'bg-[#FFE4EE] border-[#FF85B3] text-[#BE185D]'
-                : 'bg-[#FFF5F8] border-[#F8C8DC] text-[#5E4357] hover:bg-[#FFE4EE] hover:text-[#BE185D]'
+                ? `${themeConfig.softBg} ${themeConfig.softBorder} ${themeConfig.accentText}`
+                : `bg-white ${themeConfig.softBorder} text-[#5E4357] ${themeConfig.primaryBtnHover}`
             }`}
           >
             {isSpeaking ? (
@@ -131,7 +134,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
               </>
             ) : (
               <>
-                <Volume2 className="w-4 h-4 text-[#FF5C8D]" />
+                <Volume2 className={`w-4 h-4 ${themeConfig.accentText}`} />
                 <span>Đọc đề</span>
               </>
             )}
@@ -142,7 +145,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
       {/* Main Prompt: Câu X: ... */}
       <h2 className="text-lg sm:text-[22px] font-extrabold text-[#2B1B27] leading-snug whitespace-pre-line">
         {questionNumber !== undefined ? `Câu ${questionNumber}: ` : ''}
-        {question.prompt}
+        {personalizedPrompt}
       </h2>
 
       {/* Optional Visual SVG */}

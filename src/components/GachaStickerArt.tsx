@@ -1,5 +1,6 @@
 import React from 'react';
 import { GachaStickerArtId, GachaStickerItem } from '../types';
+import { usePersonalization } from '../context/PersonalizationContext';
 
 interface GachaStickerArtProps {
   sticker: GachaStickerItem;
@@ -275,6 +276,7 @@ export const GachaStickerArt: React.FC<GachaStickerArtProps> = ({
   collected = true,
   size = 'md',
 }) => {
+  const { profile, themeConfig } = usePersonalization();
   const dim =
     size === 'sm'
       ? 'w-16 h-16'
@@ -285,11 +287,18 @@ export const GachaStickerArt: React.FC<GachaStickerArtProps> = ({
   const isSuperRare = sticker.rarity === 'super-rare';
 
   if (!collected) {
+    const qColor =
+      profile.theme === 'boy'
+        ? 'text-[#7DD3FC]'
+        : profile.theme === 'forest'
+        ? 'text-[#6EE7B7]'
+        : 'text-[#E5B0C7]';
+
     return (
       <div
-        className={`${dim} rounded-2xl bg-[#FFF5F8] border-2 border-dashed border-[#F3C6D8] flex items-center justify-center shrink-0 select-none`}
+        className={`${dim} rounded-2xl ${themeConfig.subtleBg} border-2 border-dashed ${themeConfig.softBorder} flex items-center justify-center shrink-0 select-none`}
       >
-        <span className="font-display text-2xl sm:text-3xl font-extrabold text-[#E5B0C7]">
+        <span className={`font-display text-2xl sm:text-3xl font-extrabold ${qColor}`}>
           ?
         </span>
       </div>
@@ -303,7 +312,7 @@ export const GachaStickerArt: React.FC<GachaStickerArtProps> = ({
           ? 'border-[#F59E0B] animate-sparkle-glow'
           : sticker.rarity === 'rare'
           ? 'border-[#C4B5FD]'
-          : 'border-[#F8C6DA]'
+          : themeConfig.softBorder
       }`}
       style={{ backgroundColor: sticker.bgTint }}
     >
@@ -323,49 +332,67 @@ interface SurpriseGiftBoxArtProps {
   shaking?: boolean;
 }
 
-/** Animated pink-and-gold Gacha Surprise Gift Box */
-export const SurpriseGiftBoxArt: React.FC<SurpriseGiftBoxArtProps> = ({ shaking = false }) => (
-  <svg
-    viewBox="0 0 180 180"
-    className={`w-40 h-40 sm:w-48 sm:h-48 select-none drop-shadow-[0_14px_22px_rgba(244,114,182,0.28)] ${
-      shaking ? 'animate-gacha-shake' : 'animate-mascot-float'
-    }`}
-    role="img"
-    aria-label="Hộp quà bí mật Vương Quốc Kẹo Ngọt"
-  >
-    {/* Soft glow behind gift box */}
-    <circle cx="90" cy="96" r="64" fill="#FFF3C4" opacity="0.65" />
+/** Animated theme-synced Gacha Surprise Gift Box */
+export const SurpriseGiftBoxArt: React.FC<SurpriseGiftBoxArtProps> = ({ shaking = false }) => {
+  const { profile } = usePersonalization();
+  const theme = profile.theme;
 
-    {/* Floating stars around box */}
-    <path d="M26 44 L29 51 L36 52 L30.5 57 L32 64 L26 60 L20 64 L21.5 57 L16 52 L23 51 Z" fill="#FACC15" />
-    <path d="M154 38 L156.5 44 L163 45 L158 49.5 L159.5 56 L154 52.5 L148.5 56 L150 49.5 L145 45 L151.5 44 Z" fill="#FF5C8D" />
-    <circle cx="152" cy="126" r="4" fill="#C084FC" />
-    <circle cx="28" cy="124" r="3.5" fill="#FF85B3" />
+  const boxBase = theme === 'boy' ? '#38BDF8' : theme === 'forest' ? '#34D399' : '#FF85B3';
+  const boxLid = theme === 'boy' ? '#0284C7' : theme === 'forest' ? '#059669' : '#FF5C8D';
+  const boxStroke = theme === 'boy' ? '#0369A1' : theme === 'forest' ? '#047857' : '#BE185D';
+  const dotFill = theme === 'boy' ? '#E0F2FE' : theme === 'forest' ? '#DCFCE7' : '#FFE4EE';
+  const qFill = theme === 'boy' ? '#0284C7' : theme === 'forest' ? '#059669' : '#E11D74';
+  const accentStar = theme === 'boy' ? '#14B8A6' : theme === 'forest' ? '#10B981' : '#FF5C8D';
+  const shadowClass =
+    theme === 'boy'
+      ? 'drop-shadow-[0_14px_22px_rgba(2,132,199,0.28)]'
+      : theme === 'forest'
+      ? 'drop-shadow-[0_14px_22px_rgba(5,150,105,0.28)]'
+      : 'drop-shadow-[0_14px_22px_rgba(244,114,182,0.28)]';
 
-    {/* Box Base */}
-    <rect x="34" y="78" width="112" height="78" rx="14" fill="#FF85B3" stroke="#BE185D" strokeWidth="3" />
-    {/* Cute polka dots on box */}
-    <circle cx="52" cy="100" r="4.5" fill="#FFE4EE" opacity="0.8" />
-    <circle cx="56" cy="132" r="4" fill="#FFE4EE" opacity="0.8" />
-    <circle cx="128" cy="104" r="4.5" fill="#FFE4EE" opacity="0.8" />
-    <circle cx="124" cy="134" r="4" fill="#FFE4EE" opacity="0.8" />
+  return (
+    <svg
+      viewBox="0 0 180 180"
+      className={`w-40 h-40 sm:w-48 sm:h-48 select-none ${shadowClass} ${
+        shaking ? 'animate-gacha-shake' : 'animate-mascot-float'
+      }`}
+      role="img"
+      aria-label="Hộp quà bí mật Gacha"
+    >
+      {/* Soft glow behind gift box */}
+      <circle cx="90" cy="96" r="64" fill="#FFF3C4" opacity="0.65" />
 
-    {/* Vertical Golden Ribbon */}
-    <rect x="78" y="78" width="24" height="78" fill="#FDE047" stroke="#B45309" strokeWidth="2.4" />
+      {/* Floating stars around box */}
+      <path d="M26 44 L29 51 L36 52 L30.5 57 L32 64 L26 60 L20 64 L21.5 57 L16 52 L23 51 Z" fill="#FACC15" />
+      <path d="M154 38 L156.5 44 L163 45 L158 49.5 L159.5 56 L154 52.5 L148.5 56 L150 49.5 L145 45 L151.5 44 Z" fill={accentStar} />
+      <circle cx="152" cy="126" r="4" fill={boxLid} />
+      <circle cx="28" cy="124" r="3.5" fill={boxBase} />
 
-    {/* Box Lid */}
-    <rect x="26" y="54" width="128" height="28" rx="10" fill="#FF5C8D" stroke="#BE185D" strokeWidth="3" />
-    <rect x="78" y="54" width="24" height="28" fill="#FACC15" stroke="#B45309" strokeWidth="2.4" />
+      {/* Box Base */}
+      <rect x="34" y="78" width="112" height="78" rx="14" fill={boxBase} stroke={boxStroke} strokeWidth="3" />
+      {/* Cute polka dots on box */}
+      <circle cx="52" cy="100" r="4.5" fill={dotFill} opacity="0.85" />
+      <circle cx="56" cy="132" r="4" fill={dotFill} opacity="0.85" />
+      <circle cx="128" cy="104" r="4.5" fill={dotFill} opacity="0.85" />
+      <circle cx="124" cy="134" r="4" fill={dotFill} opacity="0.85" />
 
-    {/* Big Fluffy Golden Bow on top */}
-    <path d="M88 54 C64 26, 40 34, 48 52 C54 62, 74 58, 88 54 Z" fill="#FDE047" stroke="#B45309" strokeWidth="2.6" strokeLinejoin="round" />
-    <path d="M92 54 C116 26, 140 34, 132 52 C126 62, 106 58, 92 54 Z" fill="#FDE047" stroke="#B45309" strokeWidth="2.6" strokeLinejoin="round" />
-    <circle cx="90" cy="52" r="9.5" fill="#F59E0B" stroke="#B45309" strokeWidth="2.4" />
+      {/* Vertical Golden Ribbon */}
+      <rect x="78" y="78" width="24" height="78" fill="#FDE047" stroke="#B45309" strokeWidth="2.4" />
 
-    {/* Question Mark Heart Badge on front */}
-    <circle cx="90" cy="117" r="18" fill="#FFFDF9" stroke="#BE185D" strokeWidth="2.4" />
-    <text x="90" y="125" textAnchor="middle" fontSize="24" fontWeight="800" fill="#E11D74">
-      ?
-    </text>
-  </svg>
-);
+      {/* Box Lid */}
+      <rect x="26" y="54" width="128" height="28" rx="10" fill={boxLid} stroke={boxStroke} strokeWidth="3" />
+      <rect x="78" y="54" width="24" height="28" fill="#FACC15" stroke="#B45309" strokeWidth="2.4" />
+
+      {/* Big Fluffy Golden Bow on top */}
+      <path d="M88 54 C64 26, 40 34, 48 52 C54 62, 74 58, 88 54 Z" fill="#FDE047" stroke="#B45309" strokeWidth="2.6" strokeLinejoin="round" />
+      <path d="M92 54 C116 26, 140 34, 132 52 C126 62, 106 58, 92 54 Z" fill="#FDE047" stroke="#B45309" strokeWidth="2.6" strokeLinejoin="round" />
+      <circle cx="90" cy="52" r="9.5" fill="#F59E0B" stroke="#B45309" strokeWidth="2.4" />
+
+      {/* Question Mark Badge on front */}
+      <circle cx="90" cy="117" r="18" fill="#FFFDF9" stroke={boxStroke} strokeWidth="2.4" />
+      <text x="90" y="125" textAnchor="middle" fontSize="24" fontWeight="800" fill={qFill}>
+        ?
+      </text>
+    </svg>
+  );
+};

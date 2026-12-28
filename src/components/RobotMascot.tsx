@@ -1,6 +1,8 @@
 import React from 'react';
 import { RobotMood, RobotOutfitId } from '../types';
 import { useEquippedOutfit } from '../context/OutfitContext';
+import { usePersonalization } from '../context/PersonalizationContext';
+import { CompanionAvatar } from './CompanionAvatar';
 
 export const MELODY_ART_PATH = '/assets/aistudio/melody_824056eb.png';
 
@@ -8,10 +10,10 @@ interface RobotMascotProps {
   mood?: RobotMood;
   message?: string;
   size?: 'sm' | 'md' | 'lg' | 'hero';
-  /** 'row' (default): avatar left + speech bubble right; 'column': speech bubble above + large Melody below (ideal for right sidebar next to Question Card) */
+  /** 'row' (default): avatar left + speech bubble right; 'column': speech bubble above + large mascot below */
   layout?: 'row' | 'column';
   className?: string;
-  /** Preview a specific Melody aura/frame outfit (used in the Princess Wardrobe) */
+  /** Preview a specific outfit aura */
   outfitOverride?: RobotOutfitId;
   messageClassName?: string;
   haloClassName?: string;
@@ -63,8 +65,11 @@ export const RobotMascot: React.FC<RobotMascotProps> = ({
   haloClassName = '',
 }) => {
   const equippedOutfit = useEquippedOutfit();
+  const { profile, themeConfig, t } = usePersonalization();
   const outfit = outfitOverride ?? equippedOutfit;
   const aura = OUTFIT_AURA[outfit] ?? OUTFIT_AURA.classic;
+
+  const personalizedMessage = message ? t(message) : undefined;
 
   const sizeClass =
     size === 'sm'
@@ -82,33 +87,54 @@ export const RobotMascot: React.FC<RobotMascotProps> = ({
       ? ''
       : 'animate-mascot-float';
 
+  const bubbleBorderClass =
+    profile.theme === 'boy'
+      ? 'border-[#BAE6FD]'
+      : profile.theme === 'forest'
+      ? 'border-[#A7F3D0]'
+      : 'border-[#F9C6D9]';
+
+  const glowBgClass =
+    profile.theme === 'boy'
+      ? 'from-[#BAE6FD]/90 via-[#CCFBF1]/60 to-transparent'
+      : profile.theme === 'forest'
+      ? 'from-[#BBF7D0]/90 via-[#FEF3C4]/60 to-transparent'
+      : 'from-[#FFE4EE]/90 via-[#FFF3C4]/50 to-transparent';
+
+  const rowFrameClass =
+    profile.theme === 'boy'
+      ? 'bg-[#F0F9FF] border-[#BAE6FD]'
+      : profile.theme === 'forest'
+      ? 'bg-[#ECFDF5] border-[#A7F3D0]'
+      : `${aura.bg} ${aura.ring}`;
+
   if (layout === 'column') {
     return (
       <div className={`flex flex-col items-center gap-3 ${className}`}>
-        {message && (
+        {personalizedMessage && (
           <div
-            className={`relative w-full bg-white/95 border-2 border-[#F9C6D9] rounded-2xl px-4 py-3 text-sm sm:text-[15px] leading-relaxed text-[#3B2335] font-semibold shadow-[0_6px_18px_rgba(244,114,182,0.12)] text-center ${messageClassName}`}
+            className={`relative w-full bg-white/95 border-2 ${bubbleBorderClass} rounded-2xl px-4 py-3 text-sm sm:text-[15px] leading-relaxed text-[#3B2335] font-semibold shadow-sm text-center ${messageClassName}`}
           >
-            <p className="relative z-10">{message}</p>
+            <p className="relative z-10">{personalizedMessage}</p>
             <span
-              className="absolute left-1/2 -bottom-2 -translate-x-1/2 w-3.5 h-3.5 bg-white border-r-2 border-b-2 border-[#F9C6D9] rotate-45"
+              className={`absolute left-1/2 -bottom-2 -translate-x-1/2 w-3.5 h-3.5 bg-white border-r-2 border-b-2 ${bubbleBorderClass} rotate-45`}
               aria-hidden="true"
             />
           </div>
         )}
 
-        <div className={`${sizeClass} ${animClass} relative select-none flex items-center justify-center ${haloClassName}`}>
-          {/* Soft glowing pastel pink aura behind Princess Melody */}
+        <div
+          className={`${sizeClass} ${animClass} relative select-none flex items-center justify-center ${haloClassName}`}
+        >
           <div
-            className="absolute inset-4 rounded-full bg-gradient-to-b from-[#FFE4EE]/90 via-[#FFF3C4]/50 to-transparent blur-xl pointer-events-none"
+            className={`absolute inset-4 rounded-full bg-gradient-to-b ${glowBgClass} blur-xl pointer-events-none`}
             aria-hidden="true"
           />
-          <img
-            src={MELODY_ART_PATH}
-            alt="Công chúa Melody đồng hành cùng Ánh Viên"
-            className="relative z-10 w-full h-full object-contain drop-shadow-[0_12px_20px_rgba(236,72,153,0.22)]"
+          <CompanionAvatar
+            alt={`${themeConfig.companionName} đồng hành học tập`}
+            className="relative z-10 w-full h-full object-contain drop-shadow-[0_12px_20px_rgba(15,23,42,0.14)]"
           />
-          {aura.badge && (
+          {profile.theme === 'girl' && aura.badge && (
             <span
               className="absolute top-2 right-2 z-20 w-8 h-8 rounded-full bg-white/95 border border-[#F9C6D9] shadow-sm flex items-center justify-center text-base"
               aria-hidden="true"
@@ -129,14 +155,13 @@ export const RobotMascot: React.FC<RobotMascotProps> = ({
   return (
     <div className={`flex items-center gap-3 sm:gap-4 ${className}`}>
       <div
-        className={`${sizeClass} ${animClass} relative select-none rounded-2xl border p-1 flex items-center justify-center ${aura.bg} ${aura.ring} ${haloClassName}`}
+        className={`${sizeClass} ${animClass} relative select-none rounded-2xl border p-1 flex items-center justify-center ${rowFrameClass} ${haloClassName}`}
       >
-        <img
-          src={MELODY_ART_PATH}
-          alt="Công chúa Melody"
-          className="w-full h-full object-contain drop-shadow-[0_4px_8px_rgba(236,72,153,0.16)]"
+        <CompanionAvatar
+          alt={themeConfig.companionName}
+          className="w-full h-full object-contain drop-shadow-[0_4px_8px_rgba(15,23,42,0.12)]"
         />
-        {aura.badge && (
+        {profile.theme === 'girl' && aura.badge && (
           <span
             className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-white border border-[#F9C6D9] shadow-xs flex items-center justify-center text-xs"
             aria-hidden="true"
@@ -146,15 +171,15 @@ export const RobotMascot: React.FC<RobotMascotProps> = ({
         )}
       </div>
 
-      {message && (
+      {personalizedMessage && (
         <div
-          className={`relative bg-white/95 border border-[#F9C6D9] rounded-2xl px-4 py-3 text-sm sm:text-[15px] leading-relaxed text-[#3B2335] font-medium shadow-xs max-w-xl ${messageClassName}`}
+          className={`relative bg-white/95 border ${bubbleBorderClass} rounded-2xl px-4 py-3 text-sm sm:text-[15px] leading-relaxed text-[#3B2335] font-medium shadow-xs max-w-xl ${messageClassName}`}
         >
           <span
-            className="hidden sm:block absolute -left-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 bg-white border-l border-b border-[#F9C6D9] rotate-45"
+            className={`hidden sm:block absolute -left-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 bg-white border-l border-b ${bubbleBorderClass} rotate-45`}
             aria-hidden="true"
           />
-          <p className="relative z-10">{message}</p>
+          <p className="relative z-10">{personalizedMessage}</p>
         </div>
       )}
     </div>

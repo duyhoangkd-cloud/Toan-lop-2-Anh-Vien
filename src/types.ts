@@ -14,7 +14,15 @@ export type PlanetId =
 
 export type RobotMood = 'happy' | 'celebrate' | 'thinking' | 'sleepy' | 'exam';
 
-export type NavTab = 'map' | 'exam' | 'dinos' | 'progress';
+export type NavTab = 'map' | 'dinos' | 'progress';
+
+export type SubjectSubTab =
+  | 'term-1'
+  | 'term-2'
+  | 'review-1'
+  | 'review-2'
+  | 'exam-1'
+  | 'exam-2';
 
 export interface ClockVisual {
   kind: 'clock';
@@ -451,7 +459,7 @@ export type CastleRoomItemId =
 export interface CastleRoomItem {
   id: CastleRoomItemId;
   name: string;
-  category: 'Nội thất' | 'Trang trí' | 'Thú cưng';
+  category: 'Nội thất' | 'Trang trí' | 'Thú cưng' | 'Bạn đồng hành' | 'Thiết bị VIP';
   description: string;
   cost: number;
   accentColor: string;
@@ -519,9 +527,379 @@ export interface ButChiProgress {
   equippedTitleId: TitleBadgeId | null;
   mistakeLog: Record<string, MistakeTopicRecord>;
   planetStats: Record<string, PlanetStats>;
+  vietnameseStats: Record<string, VietnameseUnitStats>;
+  englishStats: Record<string, EnglishUnitStats>;
   examHistory: ExamHistoryItem[];
   soundEnabled: boolean;
   musicEnabled: boolean;
 }
+
+export type VietnameseQuestionType =
+  | 'mcq'
+  | 'multi-mcq'
+  | 'fill-blanks'
+  | 'true-false-table'
+  | 'word-select'
+  | 'match'
+  | 'group-sort'
+  | 'sentence-order'
+  | 'dictation'
+  | 'open-voice';
+
+export type VietnameseVisualId =
+  | 'luong-the-vinh'
+  | 'cay-si-gia'
+  | 'bay-huou'
+  | 'ho-san-moi'
+  | 'hoa-giay'
+  | 'xom-nho'
+  | 'khong-khi-tet'
+  | 'hoa-mi-hot'
+  | 'bac-ho-vong-bac'
+  | 'en-con-qua-song'
+  | 'six-objects-sgk'
+  | 'four-school-items'
+  | 'three-animals-simile'
+  | 'do-dac-trong-nha'
+  | 'gio-ra-choi'
+  | 'gia-dinh'
+  | 'cham-soc-cay'
+  | 'canh-dong-que'
+  | 'truong-xanh-sach-dep'
+  | 'song-huong';
+
+export interface VietnameseReadingPassage {
+  title: string;
+  author?: string;
+  paragraphs: string[];
+  visualId?: VietnameseVisualId;
+}
+
+export interface VietnameseFillBlankItem {
+  id: string;
+  before: string;
+  after: string;
+  acceptedAnswers: string[];
+  displayAnswer: string;
+  options?: string[];
+  placeholder?: string;
+}
+
+export interface VietnameseTrueFalseRow {
+  id: string;
+  statement: string;
+  answer: 'Đ' | 'S';
+  explanation: string;
+}
+
+export interface VietnameseWordSelectRow {
+  id: string;
+  prefix?: string;
+  /** Tokens shown as clickable chips (or plain punctuation if nonSelectable) */
+  tokens: { text: string; isTarget?: boolean; nonSelectable?: boolean }[];
+}
+
+export interface VietnameseMatchPair {
+  id: string;
+  left: string;
+  right: string;
+}
+
+export interface VietnameseGroupSortConfig {
+  groups: { id: string; label: string }[];
+  items: { text: string; groupId: string }[];
+}
+
+export interface VietnameseSentenceOrderRow {
+  id: string;
+  label?: string;
+  /** Words in shuffled/given order from PDF */
+  givenTokens: string[];
+  /** Accepted canonical joined sentence(s) */
+  correctSentence: string;
+  /** Ordered sequence of tokens forming the canonical sentence */
+  orderedTokens: string[];
+}
+
+export interface VietnameseQuestion {
+  id: string;
+  numberLabel: string;
+  sectionLabel: string;
+  type: VietnameseQuestionType;
+  prompt: string;
+  /** Optional subtitle or excerpt shown directly below prompt */
+  excerpt?: string;
+  visualId?: VietnameseVisualId;
+  /** For mcq & multi-mcq */
+  options?: { key: string; text: string }[];
+  /** Canonical answer key(s) for mcq (length 1) or multi-mcq (length >= 1) */
+  correctKeys?: string[];
+  /** For fill-blanks */
+  wordBank?: string[];
+  blanks?: VietnameseFillBlankItem[];
+  /** For true-false-table */
+  tfRows?: VietnameseTrueFalseRow[];
+  /** For word-select */
+  wordSelectRows?: VietnameseWordSelectRow[];
+  /** For match */
+  matchPairs?: VietnameseMatchPair[];
+  /** For group-sort */
+  groupSort?: VietnameseGroupSortConfig;
+  /** For sentence-order */
+  sentenceOrderRows?: VietnameseSentenceOrderRow[];
+  /** For dictation */
+  dictationTitle?: string;
+  dictationAuthor?: string;
+  dictationLines?: string[];
+  dictationPoem?: boolean;
+  /** For open-voice & feedback */
+  guidePrompts?: string[];
+  methodHint: string;
+  detailedSolution: string;
+  sampleAnswers?: { title: string; content: string }[];
+}
+
+export interface VietnameseUnit {
+  id: string;
+  term: 1 | 2;
+  order: number;
+  badge: string;
+  title: string;
+  subtitle: string;
+  sourceLabel: string;
+  symbol: string;
+  visualId?: VietnameseVisualId;
+  passage?: VietnameseReadingPassage;
+  questions: VietnameseQuestion[];
+}
+
+export interface VietnameseUnitStats {
+  completedQuestions: number;
+  totalQuestions: number;
+  stars: number; // 0..3
+  sessionsCompleted: number;
+}
+
+export type EnglishIllustrationId =
+  | 'pasta'
+  | 'pizza'
+  | 'popcorn'
+  | 'noodles'
+  | 'kite'
+  | 'bike'
+  | 'kitten'
+  | 'puppy'
+  | 'flying-kite'
+  | 'riding-bike'
+  | 'playing-kitten'
+  | 'sail'
+  | 'sun'
+  | 'sea'
+  | 'sand'
+  | 'rainbow'
+  | 'river'
+  | 'road'
+  | 'pond'
+  | 'square'
+  | 'circle'
+  | 'question'
+  | 'quiz'
+  | 'box'
+  | 'fox'
+  | 'ox'
+  | 'dog'
+  | 'book'
+  | 'jam'
+  | 'jelly'
+  | 'juice'
+  | 'cake'
+  | 'van'
+  | 'car'
+  | 'village'
+  | 'volleyball'
+  | 'football'
+  | 'yogurt'
+  | 'milk'
+  | 'yams'
+  | 'yo-yos'
+  | 'spinning-top'
+  | 'zoo'
+  | 'zebra'
+  | 'tiger'
+  | 'monkey'
+  | 'zebu'
+  | 'sliding'
+  | 'riding'
+  | 'driving'
+  | 'playing-football'
+  | 'grapes'
+  | 'table'
+  | 'cake-on-table'
+  | 'grapes-on-table'
+  | 'apple-on-table'
+  | 'bananas-on-table'
+  | 'apple'
+  | 'banana'
+  | 'num-11'
+  | 'num-12'
+  | 'num-13'
+  | 'num-14'
+  | 'num-15'
+  | 'num-16'
+  | 'num-17'
+  | 'num-18'
+  | 'num-19'
+  | 'num-20'
+  | 'brother'
+  | 'sister'
+  | 'grandmother'
+  | 'boy-cake-12'
+  | 'boy-cake-16'
+  | 'boy-cake-17'
+  | 'boy-cake-20'
+  | 'girl-cake-17'
+  | 'girl-cake-18'
+  | 'girl-cake-19'
+  | 'girl-cake-20'
+  | 'shirts'
+  | 'shoes'
+  | 'shorts'
+  | 'tent'
+  | 'teapot'
+  | 'blanket'
+  | 'teapot-on-table'
+  | 'teapot-near-table'
+  | 'blanket-on-table'
+  | 'blanket-in-tent'
+  | 'blanket-near-tent'
+  | 'table-in-tent';
+
+export interface EnglishVocabItem {
+  word: string;
+  phonetic: string;
+  meaningVi: string;
+  illustrationId: EnglishIllustrationId;
+}
+
+export interface EnglishStoryFrame {
+  frameNumber: number;
+  speakerText: string;
+  illustrationId: EnglishIllustrationId;
+  captionVi: string;
+}
+
+export type EnglishQuestionType =
+  | 'listen-choice'
+  | 'mcq'
+  | 'multi-select'
+  | 'true-false'
+  | 'fill-blanks'
+  | 'rearrange'
+  | 'match'
+  | 'voice-speak';
+
+export interface EnglishChoiceOption {
+  key: string;
+  label?: string;
+  illustrationId?: EnglishIllustrationId;
+}
+
+export interface EnglishBlankRow {
+  id: string;
+  before: string;
+  after: string;
+  acceptedAnswers: string[];
+  displayAnswer: string;
+  illustrationId?: EnglishIllustrationId;
+  placeholder?: string;
+  /** Optional hidden word string for "Find and circle the word" exercises */
+  scrambledString?: string;
+  /** Optional quick letter buttons (e.g. phonics fill-in) */
+  letterChoices?: string[];
+}
+
+export interface EnglishTrueFalseItem {
+  id: string;
+  audioText: string;
+  illustrationId: EnglishIllustrationId;
+  answer: 'tick' | 'cross';
+  explanation: string;
+}
+
+export interface EnglishMatchPair {
+  id: string;
+  word: string;
+  illustrationId: EnglishIllustrationId;
+}
+
+export interface EnglishQuestion {
+  id: string;
+  exerciseLabel: string;
+  sectionLabel: string;
+  type: EnglishQuestionType;
+  prompt: string;
+  promptVi: string;
+  /** Audio script read aloud via Web Speech API (en-US) for listening tasks */
+  audioText?: string;
+  illustrationId?: EnglishIllustrationId;
+  /** For listen-choice & mcq */
+  options?: EnglishChoiceOption[];
+  correctKeys?: string[];
+  /** For multi-select (e.g., Phil & Sue story word circle) */
+  selectableWords?: { word: string; isTarget: boolean }[];
+  /** For true-false (Listen and tick or cross) */
+  tfItems?: EnglishTrueFalseItem[];
+  /** For fill-blanks & rearrange */
+  blanks?: EnglishBlankRow[];
+  /** For match */
+  matchPairs?: EnglishMatchPair[];
+  /** For voice-speak (Let's talk / Look, read and answer) */
+  speakCards?: {
+    label: string;
+    illustrationId: EnglishIllustrationId;
+    patternPrompt: string;
+    sampleAnswer: string;
+  }[];
+  speechLang?: 'en-US' | 'vi-VN';
+  hint: string;
+  solution: string;
+}
+
+export interface EnglishUnit {
+  id: string;
+  category: 'term-1' | 'term-2' | 'review-1' | 'review-2';
+  order: number;
+  badge: string;
+  title: string;
+  subtitleVi: string;
+  phonicsLabel?: string;
+  patternSentence?: string;
+  patternAudio?: string;
+  symbol: string;
+  sourcePages: string;
+  vocab?: EnglishVocabItem[];
+  chant?: {
+    title: string;
+    lines: string[];
+  };
+  song?: {
+    title: string;
+    lines: string[];
+  };
+  story?: {
+    title: string;
+    frames: EnglishStoryFrame[];
+  };
+  questions: EnglishQuestion[];
+}
+
+export interface EnglishUnitStats {
+  completedQuestions: number;
+  totalQuestions: number;
+  stars: number; // 0..3
+  sessionsCompleted: number;
+}
+
+
 
 

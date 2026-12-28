@@ -8,11 +8,13 @@ import {
   Gift,
   Home,
   IceCream,
+  Rocket,
   Sparkles,
   Star,
-  Ticket,
-  Tv,
   Sun,
+  Ticket,
+  Trees,
+  Tv,
 } from 'lucide-react';
 import {
   ButChiProgress,
@@ -24,11 +26,12 @@ import {
   TitleBadgeId,
 } from '../types';
 import {
-  CASTLE_ROOM_ITEMS,
   GACHA_BOX_COST,
   GACHA_STICKERS,
+  getThemedRoomItems,
   PARENT_VOUCHERS,
   RARITY_META,
+  REWARD_THEME_META,
 } from '../data/rewards';
 import { FireworksOverlay } from './FireworksOverlay';
 import { GachaStickerArt, SurpriseGiftBoxArt } from './GachaStickerArt';
@@ -38,6 +41,7 @@ import { RobotMascot } from './RobotMascot';
 import { StreakTitlesBar } from './StreakTitlesBar';
 import { VoucherTicketModal } from './VoucherTicketModal';
 import { soundEngine } from '../utils/sound';
+import { AppThemeId, usePersonalization } from '../context/PersonalizationContext';
 
 type RewardTab = 'gacha' | 'castle' | 'vouchers';
 
@@ -55,18 +59,58 @@ interface DinoCollectionViewProps {
   onEquipTitle: (titleId: TitleBadgeId | null) => void;
 }
 
-const VoucherIcon: React.FC<{ kind: ParentVoucherItem['iconKind'] }> = ({ kind }) => {
+const VoucherIcon: React.FC<{
+  kind: ParentVoucherItem['iconKind'];
+  theme: AppThemeId;
+}> = ({ kind, theme }) => {
+  const primaryColor =
+    theme === 'boy'
+      ? 'text-[#0284C7]'
+      : theme === 'forest'
+      ? 'text-[#059669]'
+      : 'text-[#E11D74]';
+  const secondaryColor =
+    theme === 'boy'
+      ? 'text-[#0D9488]'
+      : theme === 'forest'
+      ? 'text-[#16A34A]'
+      : 'text-[#EC4899]';
+
   switch (kind) {
     case 'tv':
-      return <Tv className="w-7 h-7 text-[#E11D74]" />;
+      return <Tv className={`w-7 h-7 ${primaryColor}`} />;
     case 'icecream':
       return <IceCream className="w-7 h-7 text-[#D97706]" />;
     case 'book':
-      return <BookOpen className="w-7 h-7 text-[#7E22CE]" />;
+      return <BookOpen className={`w-7 h-7 ${theme === 'boy' ? 'text-[#2563EB]' : theme === 'forest' ? 'text-[#0D9488]' : 'text-[#7E22CE]'}`} />;
     case 'park':
-      return <Sun className="w-7 h-7 text-[#EC4899]" />;
+      return <Sun className={`w-7 h-7 ${secondaryColor}`} />;
   }
 };
+
+function getVoucherGradient(voucher: ParentVoucherItem, theme: AppThemeId): string {
+  if (theme === 'boy') {
+    const map: Record<string, [string, string]> = {
+      'voucher-cartoon': ['#E0F2FE', '#F0F9FF'],
+      'voucher-icecream': ['#FEF3C7', '#FFFBEB'],
+      'voucher-bookstore': ['#CCFBF1', '#F0FDFA'],
+      'voucher-weekend': ['#DBEAFE', '#FEF3C7'],
+    };
+    const [from, to] = map[voucher.id] ?? ['#E0F2FE', '#F0F9FF'];
+    return `linear-gradient(135deg, ${from} 0%, #FFFFFF 55%, ${to} 100%)`;
+  }
+  if (theme === 'forest') {
+    const map: Record<string, [string, string]> = {
+      'voucher-cartoon': ['#DCFCE7', '#F0FDF4'],
+      'voucher-icecream': ['#FEF3C7', '#FFFBEB'],
+      'voucher-bookstore': ['#CCFBF1', '#F0FDFA'],
+      'voucher-weekend': ['#D1FAE5', '#FEF3C7'],
+    };
+    const [from, to] = map[voucher.id] ?? ['#DCFCE7', '#F0FDF4'];
+    return `linear-gradient(135deg, ${from} 0%, #FFFFFF 55%, ${to} 100%)`;
+  }
+  return `linear-gradient(135deg, ${voucher.accentFrom} 0%, #FFFFFF 55%, ${voucher.accentTo} 100%)`;
+}
 
 export const DinoCollectionView: React.FC<DinoCollectionViewProps> = ({
   progress,
@@ -77,6 +121,11 @@ export const DinoCollectionView: React.FC<DinoCollectionViewProps> = ({
   onMarkVoucherFulfilled,
   onEquipTitle,
 }) => {
+  const { profile, childName, titledChildName, themeConfig, t } = usePersonalization();
+  const theme = profile.theme;
+  const roomMeta = REWARD_THEME_META[theme];
+  const roomItems = getThemedRoomItems(theme);
+
   const [subTab, setSubTab] = useState<RewardTab>('gacha');
   const [rarityFilter, setRarityFilter] = useState<'all' | GachaRarity>('all');
   const [isOpeningBox, setIsOpeningBox] = useState(false);
@@ -122,7 +171,7 @@ export const DinoCollectionView: React.FC<DinoCollectionViewProps> = ({
 
   const activeTicket =
     activeTicketId
-      ? progress.redeemedVouchers.find((t) => t.id === activeTicketId) ?? null
+      ? progress.redeemedVouchers.find((tk) => tk.id === activeTicketId) ?? null
       : null;
 
   const handlePressOpenGacha = () => {
@@ -156,7 +205,7 @@ export const DinoCollectionView: React.FC<DinoCollectionViewProps> = ({
     if (ok) {
       soundEngine.playVictory();
       triggerFireworks('mini');
-      showToast(`Tuyệt vời! "${name}" đã được bày ngay vào phòng Công chúa Melody!`);
+      showToast(`Tuyệt vời! "${name}" đã được bày ngay vào ${roomMeta.roomBadgePrefix}!`);
     }
   };
 
@@ -169,9 +218,59 @@ export const DinoCollectionView: React.FC<DinoCollectionViewProps> = ({
     }
   };
 
+  const RoomTabIcon = theme === 'boy' ? Rocket : theme === 'forest' ? Trees : Home;
+
+  const primaryActionBtn =
+    theme === 'boy'
+      ? 'bg-[#0284C7] hover:bg-[#0369A1] text-white shadow-[0_6px_16px_rgba(2,132,199,0.32)]'
+      : theme === 'forest'
+      ? 'bg-[#059669] hover:bg-[#047857] text-white shadow-[0_6px_16px_rgba(5,150,105,0.30)]'
+      : 'bg-[#FF5C8D] hover:bg-[#EC407A] text-white shadow-[0_6px_16px_rgba(255,92,141,0.34)]';
+
+  const disabledActionBtn =
+    theme === 'boy'
+      ? 'bg-[#E2E8F0] text-[#64748B] shadow-none cursor-not-allowed'
+      : theme === 'forest'
+      ? 'bg-[#E2EFE8] text-[#64748B] shadow-none cursor-not-allowed'
+      : 'bg-[#F5EBF0] text-[#9E7E94] shadow-none cursor-not-allowed';
+
+  const placedCardClass =
+    theme === 'boy'
+      ? 'bg-[#F0F9FF] border-[#38BDF8] shadow-xs'
+      : theme === 'forest'
+      ? 'bg-[#F0FDF4] border-[#34D399] shadow-xs'
+      : 'bg-[#FFF5F8] border-[#FF85B3] shadow-xs';
+
+  const stageShadowClass =
+    theme === 'boy'
+      ? 'shadow-[0_12px_32px_rgba(2,132,199,0.12)]'
+      : theme === 'forest'
+      ? 'shadow-[0_12px_32px_rgba(5,150,105,0.12)]'
+      : 'shadow-[0_12px_32px_rgba(244,114,182,0.14)]';
+
+  const getRarityStyle = (rarity: GachaRarity) => {
+    if (rarity === 'common' && theme === 'boy') {
+      return {
+        ...RARITY_META.common,
+        border: 'border-[#7DD3FC]',
+        bg: 'bg-[#F0F9FF]',
+        text: 'text-[#0369A1]',
+      };
+    }
+    if (rarity === 'common' && theme === 'forest') {
+      return {
+        ...RARITY_META.common,
+        border: 'border-[#86EFAC]',
+        bg: 'bg-[#F0FDF4]',
+        text: 'text-[#047857]',
+      };
+    }
+    return RARITY_META[rarity];
+  };
+
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-8 space-y-6">
-      {/* Sparkling pink-gold fireworks for Gacha, Room Decor & Parent Vouchers */}
+      {/* Sparkling fireworks for Gacha, Room Decor & Parent Vouchers */}
       {burstKey > 0 && (
         <FireworksOverlay active={true} mode={burstMode} burstKey={burstKey} />
       )}
@@ -179,11 +278,11 @@ export const DinoCollectionView: React.FC<DinoCollectionViewProps> = ({
       {/* Header + Spendable Gold Stars Balance */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <p className="text-sm font-bold text-[#BE185D]">
-            Dùng sao vàng học Toán để mở hộp quà bí mật, trang trí phòng Melody & đổi quà thật từ bố mẹ
+          <p className={`text-sm font-bold ${themeConfig.accentText}`}>
+            Dùng sao vàng học tập để mở hộp quà bí mật, {roomMeta.roomHeaderHint} & đổi quà thật từ bố mẹ
           </p>
           <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#2B1B27] mt-0.5">
-            Kho Quà Kỳ Diệu của Công chúa Ánh Viên
+            Kho Quà Kỳ Diệu của {titledChildName}
           </h1>
         </div>
         <div className="inline-flex items-center gap-2 text-base font-extrabold text-[#92400E] bg-[#FFF3C4] border-2 border-[#F5CBA7] px-4 py-2 rounded-2xl tabular-nums self-start sm:self-auto shadow-xs">
@@ -197,9 +296,9 @@ export const DinoCollectionView: React.FC<DinoCollectionViewProps> = ({
 
       {/* 3 Main Interactive Reward Tabs */}
       <div
-        className="grid grid-cols-3 gap-1.5 sm:gap-2 p-1.5 bg-white/95 border border-[#F8C8DC] rounded-2xl shadow-xs"
+        className={`grid grid-cols-3 gap-1.5 sm:gap-2 p-1.5 bg-white/95 border ${themeConfig.softBorder} rounded-2xl shadow-xs`}
         role="tablist"
-        aria-label="Khu vực phần thưởng của Ánh Viên"
+        aria-label={`Khu vực phần thưởng của ${childName}`}
       >
         {[
           {
@@ -210,9 +309,9 @@ export const DinoCollectionView: React.FC<DinoCollectionViewProps> = ({
           },
           {
             id: 'castle' as RewardTab,
-            label: `Trang Trí Lâu Đài (${progress.ownedRoomItems.length}/${CASTLE_ROOM_ITEMS.length})`,
-            shortLabel: 'Phòng Melody',
-            icon: Home,
+            label: `${roomMeta.roomTabTitle} (${progress.ownedRoomItems.length}/${roomItems.length})`,
+            shortLabel: roomMeta.roomTabShort,
+            icon: RoomTabIcon,
           },
           {
             id: 'vouchers' as RewardTab,
@@ -235,8 +334,8 @@ export const DinoCollectionView: React.FC<DinoCollectionViewProps> = ({
               }}
               className={`min-h-[48px] px-2.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-1.5 transition-all whitespace-nowrap truncate ${
                 active
-                  ? 'bg-[#FF5C8D] text-white shadow-[0_4px_12px_rgba(255,92,141,0.3)]'
-                  : 'text-[#5E4357] hover:text-[#2B1B27] hover:bg-[#FFF0F5]'
+                  ? themeConfig.tabActiveClass
+                  : `text-[#5E4357] hover:text-[#2B1B27] ${themeConfig.primaryBtnHover}`
               }`}
             >
               <Icon className="w-4 h-4 shrink-0" />
@@ -248,7 +347,9 @@ export const DinoCollectionView: React.FC<DinoCollectionViewProps> = ({
       </div>
 
       {toastMsg && (
-        <div className="bg-[#FFE4EE] border border-[#FF85B3] rounded-2xl px-4 py-3 text-sm font-bold text-[#9D174D] animate-pop">
+        <div
+          className={`${themeConfig.softBg} border ${themeConfig.softBorder} rounded-2xl px-4 py-3 text-sm font-bold ${themeConfig.accentText} animate-pop`}
+        >
           {toastMsg}
         </div>
       )}
@@ -259,7 +360,9 @@ export const DinoCollectionView: React.FC<DinoCollectionViewProps> = ({
       {subTab === 'gacha' && (
         <div className="space-y-6 animate-pop">
           {/* Interactive Gacha Box Stage */}
-          <div className="relative bg-white/95 border-2 border-[#F8C8DC] rounded-[30px] p-5 sm:p-7 shadow-[0_12px_32px_rgba(244,114,182,0.14)] overflow-hidden">
+          <div
+            className={`relative bg-white/95 border-2 ${themeConfig.softBorder} rounded-[30px] p-5 sm:p-7 ${stageShadowClass} overflow-hidden`}
+          >
             <PinkRibbonBow className="w-11 h-9 absolute -top-3 -right-2" />
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
@@ -271,7 +374,7 @@ export const DinoCollectionView: React.FC<DinoCollectionViewProps> = ({
                       <GachaStickerArt sticker={lastDrawn.sticker} collected size="lg" />
                       <span
                         className={`text-xs font-extrabold ${
-                          RARITY_META[lastDrawn.sticker.rarity].text
+                          getRarityStyle(lastDrawn.sticker.rarity).text
                         }`}
                       >
                         Độ hiếm: {RARITY_META[lastDrawn.sticker.rarity].label}
@@ -286,44 +389,44 @@ export const DinoCollectionView: React.FC<DinoCollectionViewProps> = ({
                 <div className="flex-1 text-center sm:text-left space-y-3">
                   {isOpeningBox ? (
                     <>
-                      <p className="text-sm font-extrabold text-[#E11D74]">
+                      <p className={`text-sm font-extrabold ${themeConfig.accentText}`}>
                         Hộp quà đang rung lắc lấp lánh...
                       </p>
                       <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#2B1B27]">
-                        Bí mật gì sắp bung ra cho Ánh Viên đây ta?!
+                        Bí mật gì sắp bung ra cho {childName} đây ta?!
                       </h2>
                       <p className="text-sm text-[#5E4357]">
-                        Công chúa Ánh Viên đếm 3... 2... 1... cùng Melody nhé!
+                        {titledChildName} đếm 3... 2... 1... cùng {themeConfig.companionName} nhé!
                       </p>
                     </>
                   ) : lastDrawn ? (
                     <>
                       <p
                         className={`text-sm font-extrabold ${
-                          RARITY_META[lastDrawn.sticker.rarity].text
+                          getRarityStyle(lastDrawn.sticker.rarity).text
                         }`}
                       >
                         {lastDrawn.sticker.rarity === 'super-rare'
                           ? 'QUÁ ĐỈNH! MỞ TRÚNG STICKER SIÊU HIẾM LẤP LÁNH!'
                           : lastDrawn.sticker.rarity === 'rare'
                           ? 'TUYỆT VỜI! BẠN VỪA MỞ TRÚNG STICKER HIẾM!'
-                          : 'CHÚC MỪNG CÔNG CHÚA ÁNH VIÊN MỞ QUÀ THÀNH CÔNG!'}
+                          : `CHÚC MỪNG ${titledChildName.toUpperCase()} MỞ QUÀ THÀNH CÔNG!`}
                       </p>
                       <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#2B1B27]">
                         {lastDrawn.sticker.name}
                       </h2>
                       <p className="text-sm sm:text-[15px] text-[#5E4357] leading-relaxed">
-                        {lastDrawn.sticker.caption}
+                        {t(lastDrawn.sticker.caption)}
                       </p>
                       {lastDrawn.isDuplicate && (
                         <p className="text-xs sm:text-sm font-bold text-[#B45309]">
-                          Sticker đã có trong sổ — Melody tặng lại Ánh Viên +{lastDrawn.luckyRefund} sao may mắn nhé!
+                          Sticker đã có trong sổ — {themeConfig.companionName} tặng lại {childName} +{lastDrawn.luckyRefund} sao may mắn nhé!
                         </p>
                       )}
                     </>
                   ) : (
                     <>
-                      <p className="text-sm font-bold text-[#BE185D]">
+                      <p className={`text-sm font-bold ${themeConfig.accentText}`}>
                         Hộp Quà Bí Mật Gacha · Chỉ {GACHA_BOX_COST} sao / 1 lần mở
                       </p>
                       <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#2B1B27]">
@@ -340,7 +443,11 @@ export const DinoCollectionView: React.FC<DinoCollectionViewProps> = ({
                       type="button"
                       disabled={isOpeningBox || progress.goldStars < GACHA_BOX_COST}
                       onClick={handlePressOpenGacha}
-                      className="min-h-[52px] px-6 py-3 rounded-2xl bg-[#FF5C8D] hover:bg-[#EC407A] disabled:bg-[#F3D1E0] disabled:text-[#9E7E94] disabled:shadow-none text-white font-extrabold text-base shadow-[0_6px_16px_rgba(255,92,141,0.34)] active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 whitespace-nowrap"
+                      className={`min-h-[52px] px-6 py-3 rounded-2xl font-extrabold text-base active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 whitespace-nowrap ${
+                        isOpeningBox || progress.goldStars < GACHA_BOX_COST
+                          ? disabledActionBtn
+                          : primaryActionBtn
+                      }`}
                     >
                       <Gift className="w-5 h-5" />
                       {isOpeningBox
@@ -352,14 +459,14 @@ export const DinoCollectionView: React.FC<DinoCollectionViewProps> = ({
                         : `Cần thêm ${GACHA_BOX_COST - progress.goldStars} sao để mở`}
                     </button>
 
-                    <span className="text-xs font-bold text-[#8E6A82] tabular-nums">
+                    <span className="text-xs font-bold text-[#64748B] tabular-nums">
                       Đã mở {progress.gachaBoxesOpened} hộp · Sưu tập {uniqueCollectedCount}/{GACHA_STICKERS.length} mẫu
                     </span>
                   </div>
                 </div>
               </div>
 
-              {/* Right Side: Princess Melody cheering */}
+              {/* Right Side: Companion cheering */}
               <div className="lg:col-span-4 flex justify-center">
                 <RobotMascot
                   layout="column"
@@ -367,10 +474,10 @@ export const DinoCollectionView: React.FC<DinoCollectionViewProps> = ({
                   mood={lastDrawn ? 'celebrate' : isOpeningBox ? 'thinking' : 'happy'}
                   message={
                     lastDrawn?.sticker.rarity === 'super-rare'
-                      ? 'Ôi chao ơi! Công chúa Ánh Viên may mắn quá, mở trúng Sticker Siêu Hiếm lấp lánh luôn!'
+                      ? `Ôi chao ơi! ${titledChildName} may mắn quá, mở trúng Sticker Siêu Hiếm lấp lánh luôn!`
                       : isOpeningBox
-                      ? 'Hộp quà rung mạnh lắm rồi Ánh Viên ơi!'
-                      : 'Cứ học xong 1 Lâu đài là con lại đủ sao mở hộp quà bí mật đó!'
+                      ? `Hộp quà rung mạnh lắm rồi ${childName} ơi!`
+                      : 'Cứ học xong 1 chặng bài là con lại đủ sao mở hộp quà bí mật đó!'
                   }
                   className="max-w-[240px]"
                 />
@@ -379,19 +486,23 @@ export const DinoCollectionView: React.FC<DinoCollectionViewProps> = ({
           </div>
 
           {/* Sổ Sưu Tập Sticker */}
-          <div className="bg-white/95 border border-[#F8C8DC] rounded-[28px] p-5 sm:p-6 shadow-xs space-y-5">
+          <div
+            className={`bg-white/95 border ${themeConfig.softBorder} rounded-[28px] p-5 sm:p-6 shadow-xs space-y-5`}
+          >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h2 className="font-display text-xl sm:text-2xl font-extrabold text-[#2B1B27]">
-                  Sổ Sưu Tập Sticker của Ánh Viên
+                  Sổ Sưu Tập Sticker của {childName}
                 </h2>
-                <p className="text-xs sm:text-sm text-[#6E4E66] tabular-nums">
+                <p className="text-xs sm:text-sm text-[#5E4357] tabular-nums">
                   Đã sưu tầm {uniqueCollectedCount}/{GACHA_STICKERS.length} mẫu sticker · Chia 3 độ hiếm Thường, Hiếm, Siêu Hiếm
                 </p>
               </div>
 
               {/* Rarity Filter Controls */}
-              <div className="flex items-center gap-1 p-1 bg-[#FFF5F8] border border-[#F8C8DC] rounded-xl self-start sm:self-auto">
+              <div
+                className={`flex items-center gap-1 p-1 ${themeConfig.subtleBg} border ${themeConfig.softBorder} rounded-xl self-start sm:self-auto`}
+              >
                 {[
                   { id: 'all' as const, label: 'Tất cả' },
                   { id: 'common' as const, label: 'Thường' },
@@ -407,8 +518,8 @@ export const DinoCollectionView: React.FC<DinoCollectionViewProps> = ({
                     }}
                     className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition-colors whitespace-nowrap ${
                       rarityFilter === f.id
-                        ? 'bg-[#FF5C8D] text-white'
-                        : 'text-[#6E4E66] hover:text-[#2B1B27]'
+                        ? themeConfig.tabActiveClass
+                        : 'text-[#5E4357] hover:text-[#2B1B27]'
                     }`}
                   >
                     {f.label}
@@ -421,7 +532,7 @@ export const DinoCollectionView: React.FC<DinoCollectionViewProps> = ({
               {filteredGachaStickers.map((stk) => {
                 const count = progress.gachaStickers[stk.id] ?? 0;
                 const collected = count > 0;
-                const meta = RARITY_META[stk.rarity];
+                const meta = getRarityStyle(stk.rarity);
 
                 return (
                   <article
@@ -429,7 +540,7 @@ export const DinoCollectionView: React.FC<DinoCollectionViewProps> = ({
                     className={`rounded-2xl p-4 border-2 flex flex-col items-center text-center gap-2.5 transition-all ${
                       collected
                         ? `${meta.bg} ${meta.border}`
-                        : 'bg-[#FFF9FB] border-[#F3DCE7]'
+                        : `bg-white ${themeConfig.dividerBorder}`
                     }`}
                   >
                     <GachaStickerArt sticker={stk} collected={collected} size="md" />
@@ -442,8 +553,8 @@ export const DinoCollectionView: React.FC<DinoCollectionViewProps> = ({
                       <h3 className="text-sm sm:text-[15px] font-extrabold text-[#2B1B27] leading-snug">
                         {collected ? stk.name : 'Sticker bí ẩn'}
                       </h3>
-                      <p className="text-xs text-[#6E4E66] leading-relaxed line-clamp-2">
-                        {collected ? stk.caption : 'Mở Hộp Quà Bất Ngờ để khám phá mẫu này nhé!'}
+                      <p className="text-xs text-[#5E4357] leading-relaxed line-clamp-2">
+                        {collected ? t(stk.caption) : 'Mở Hộp Quà Bất Ngờ để khám phá mẫu này nhé!'}
                       </p>
                     </div>
                   </article>
@@ -455,35 +566,35 @@ export const DinoCollectionView: React.FC<DinoCollectionViewProps> = ({
       )}
 
       {/* ===================================================================== */}
-      {/* TAB 2: TRANG TRÍ LÂU ĐÀI (PHÒNG CÔNG CHÚA MELODY)                      */}
+      {/* TAB 2: TRANG TRÍ PHÒNG (LÂU ĐÀI / TRẠM VŨ TRỤ / NHÀ CÂY XANH)         */}
       {/* ===================================================================== */}
       {subTab === 'castle' && (
         <div className="space-y-6 animate-pop">
-          {/* Live Interactive Princess Room Scene */}
+          {/* Live Interactive Themed Room Scene */}
           <MelodyRoomCanvas
             placedItems={progress.placedRoomItems}
             totalOwned={progress.ownedRoomItems.length}
-            totalCatalog={CASTLE_ROOM_ITEMS.length}
+            totalCatalog={roomItems.length}
           />
 
-          {/* Furniture & Cute Pets Shop */}
+          {/* Furniture & Companions Shop */}
           <div className="space-y-3.5">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
               <div>
                 <h2 className="font-display text-xl sm:text-2xl font-extrabold text-[#2B1B27]">
-                  Cửa Hàng Nội Thất & Thú Cưng Lâu Đài
+                  {roomMeta.roomShopTitle}
                 </h2>
                 <p className="text-sm text-[#5E4357]">
-                  Mỗi món đồ Ánh Viên mua sẽ tự động hiện lên trong căn phòng của Công chúa Melody phía trên!
+                  Mỗi món đồ {childName} mua sẽ tự động hiện lên trong {roomMeta.roomBadgePrefix} phía trên!
                 </p>
               </div>
-              <span className="text-xs font-bold text-[#BE185D] tabular-nums">
-                Đang bày {progress.placedRoomItems.length}/{CASTLE_ROOM_ITEMS.length} món trong phòng
+              <span className={`text-xs font-bold ${themeConfig.accentText} tabular-nums`}>
+                Đang bày {progress.placedRoomItems.length}/{roomItems.length} món trong phòng
               </span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {CASTLE_ROOM_ITEMS.map((item) => {
+              {roomItems.map((item) => {
                 const owned = progress.ownedRoomItems.includes(item.id);
                 const placed = progress.placedRoomItems.includes(item.id);
                 const canAfford = progress.goldStars >= item.cost;
@@ -492,9 +603,7 @@ export const DinoCollectionView: React.FC<DinoCollectionViewProps> = ({
                   <article
                     key={item.id}
                     className={`relative rounded-[24px] p-4 sm:p-5 border-2 flex flex-col justify-between gap-4 transition-all ${
-                      placed
-                        ? 'bg-[#FFF5F8] border-[#FF85B3] shadow-xs'
-                        : 'bg-white/95 border-[#F8C8DC]'
+                      placed ? placedCardClass : `bg-white/95 ${themeConfig.softBorder}`
                     }`}
                   >
                     {owned && (
@@ -505,7 +614,7 @@ export const DinoCollectionView: React.FC<DinoCollectionViewProps> = ({
                       <div className="flex items-center gap-3">
                         <RoomItemThumb itemId={item.id} />
                         <div className="min-w-0 flex-1 space-y-0.5">
-                          <p className="text-[11px] font-bold text-[#8E6A82]">
+                          <p className="text-[11px] font-bold text-[#64748B]">
                             {item.category} ·{' '}
                             <span className="text-[#D97706] tabular-nums">
                               {item.cost} sao
@@ -517,7 +626,7 @@ export const DinoCollectionView: React.FC<DinoCollectionViewProps> = ({
                         </div>
                       </div>
                       <p className="text-xs text-[#5E4357] leading-relaxed">
-                        {item.description}
+                        {t(item.description)}
                       </p>
                     </div>
 
@@ -527,9 +636,7 @@ export const DinoCollectionView: React.FC<DinoCollectionViewProps> = ({
                         disabled={!canAfford}
                         onClick={() => handleBuyItem(item.id, item.name, item.cost)}
                         className={`w-full min-h-[44px] px-3 py-2 rounded-xl font-extrabold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 transition-all whitespace-nowrap ${
-                          canAfford
-                            ? 'bg-[#FF5C8D] hover:bg-[#EC407A] text-white shadow-[0_4px_10px_rgba(255,92,141,0.28)]'
-                            : 'bg-[#F5EBF0] text-[#9E7E94] cursor-not-allowed'
+                          canAfford ? primaryActionBtn : disabledActionBtn
                         }`}
                       >
                         <Star className="w-4 h-4 fill-current" />
@@ -546,7 +653,7 @@ export const DinoCollectionView: React.FC<DinoCollectionViewProps> = ({
                         }}
                         className={`w-full min-h-[44px] px-3 py-2 rounded-xl font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
                           placed
-                            ? 'bg-white border border-[#FF85B3] text-[#BE185D] hover:bg-[#FFE4EE]'
+                            ? `bg-white border ${themeConfig.softBorder} ${themeConfig.accentText} ${themeConfig.primaryBtnHover}`
                             : 'bg-[#FFF3C4] border border-[#F5CBA7] text-[#92400E] hover:bg-[#FDE68A]'
                         }`}
                       >
@@ -576,11 +683,13 @@ export const DinoCollectionView: React.FC<DinoCollectionViewProps> = ({
       {/* ===================================================================== */}
       {subTab === 'vouchers' && (
         <div className="space-y-6 animate-pop">
-          <div className="bg-white/95 border border-[#F8C8DC] rounded-[26px] p-5 flex flex-col sm:flex-row items-center gap-4 shadow-xs">
+          <div
+            className={`bg-white/95 border ${themeConfig.softBorder} rounded-[26px] p-5 flex flex-col sm:flex-row items-center gap-4 shadow-xs`}
+          >
             <RobotMascot
               mood="celebrate"
               size="sm"
-              message="Công chúa Ánh Viên chăm chỉ gom sao thật để đổi Phiếu Đặc Quyền cùng bố mẹ nha! Khi bấm Đổi, tấm vé có dấu xác nhận sẽ hiện ra để bố mẹ xem và bấm Đã trao quà!"
+              message={`${titledChildName} chăm chỉ gom sao thật để đổi Phiếu Đặc Quyền cùng bố mẹ nha! Khi bấm Đổi, tấm vé có dấu xác nhận sẽ hiện ra để bố mẹ xem và bấm Đã trao quà!`}
             />
           </div>
 
@@ -592,17 +701,21 @@ export const DinoCollectionView: React.FC<DinoCollectionViewProps> = ({
               return (
                 <article
                   key={voucher.id}
-                  className="relative rounded-[28px] p-5 sm:p-6 border-2 border-[#F5CBA7] shadow-[0_10px_26px_rgba(244,114,182,0.12)] flex flex-col justify-between gap-5"
+                  className={`relative rounded-[28px] p-5 sm:p-6 border-2 ${themeConfig.softBorder} ${stageShadowClass} flex flex-col justify-between gap-5`}
                   style={{
-                    background: `linear-gradient(135deg, ${voucher.accentFrom} 0%, #FFFFFF 55%, ${voucher.accentTo} 100%)`,
+                    background: getVoucherGradient(voucher, theme),
                   }}
                 >
                   <PinkRibbonBow className="w-10 h-8 absolute -top-3 -right-2" />
 
-                  <div className="border-2 border-dashed border-[#F8B4CE] rounded-2xl p-4 bg-white/80 space-y-3">
+                  <div
+                    className={`border-2 border-dashed ${themeConfig.softBorder} rounded-2xl p-4 bg-white/85 space-y-3`}
+                  >
                     <div className="flex items-start gap-3.5">
-                      <div className="w-14 h-14 rounded-2xl bg-[#FFF5F8] border border-[#F8C6DA] flex items-center justify-center shrink-0">
-                        <VoucherIcon kind={voucher.iconKind} />
+                      <div
+                        className={`w-14 h-14 rounded-2xl ${themeConfig.subtleBg} border ${themeConfig.softBorder} flex items-center justify-center shrink-0`}
+                      >
+                        <VoucherIcon kind={voucher.iconKind} theme={theme} />
                       </div>
                       <div className="min-w-0 flex-1 space-y-1">
                         <p className="text-xs font-extrabold text-[#B45309] inline-flex items-center gap-1 tabular-nums">
@@ -610,19 +723,19 @@ export const DinoCollectionView: React.FC<DinoCollectionViewProps> = ({
                           Phiếu Đặc Quyền · {voucher.cost} sao vàng
                         </p>
                         <h3 className="font-display text-xl font-extrabold text-[#2B1B27] leading-snug">
-                          {voucher.title}
+                          {t(voucher.title)}
                         </h3>
                       </div>
                     </div>
                     <p className="text-sm text-[#5E4357] leading-relaxed">
-                      {voucher.subtitle}
+                      {t(voucher.subtitle)}
                     </p>
                   </div>
 
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-xs font-bold text-[#6E4E66] tabular-nums">
+                    <span className="text-xs font-bold text-[#5E4357] tabular-nums">
                       {canAfford
-                        ? 'Công chúa Ánh Viên đã đủ sao đổi rồi!'
+                        ? `${titledChildName} đã đủ sao đổi rồi!`
                         : `Còn thiếu ${voucher.cost - progress.goldStars} sao nữa nhé!`}
                     </span>
 
@@ -630,10 +743,8 @@ export const DinoCollectionView: React.FC<DinoCollectionViewProps> = ({
                       type="button"
                       disabled={!canAfford}
                       onClick={() => handleRedeem(voucher)}
-                      className={`min-h-[48px] px-5 py-2.5 rounded-xl font-extrabold text-sm inline-flex items-center justify-center gap-2 transition-all whitespace-nowrap shrink-0 ${
-                        canAfford
-                          ? 'bg-[#FF5C8D] hover:bg-[#EC407A] text-white shadow-[0_4px_12px_rgba(255,92,141,0.32)] active:scale-[0.98]'
-                          : 'bg-[#F5EBF0] text-[#9E7E94] cursor-not-allowed'
+                      className={`min-h-[48px] px-5 py-2.5 rounded-xl font-extrabold text-sm inline-flex items-center justify-center gap-2 transition-all whitespace-nowrap shrink-0 active:scale-[0.98] ${
+                        canAfford ? primaryActionBtn : disabledActionBtn
                       }`}
                     >
                       <Sparkles className="w-4 h-4" />
@@ -645,28 +756,32 @@ export const DinoCollectionView: React.FC<DinoCollectionViewProps> = ({
             })}
           </div>
 
-          {/* Redeemed Vouchers Wallet (for Parents & Ánh Viên to re-open and stamp) */}
-          <div className="bg-white/95 border border-[#F8C8DC] rounded-[28px] p-5 sm:p-6 shadow-xs space-y-4">
+          {/* Redeemed Vouchers Wallet */}
+          <div
+            className={`bg-white/95 border ${themeConfig.softBorder} rounded-[28px] p-5 sm:p-6 shadow-xs space-y-4`}
+          >
             <div className="flex items-center justify-between gap-2">
               <div>
                 <h2 className="font-display text-xl font-extrabold text-[#2B1B27]">
-                  Túi Phiếu Đã Đổi của Ánh Viên
+                  Túi Phiếu Đã Đổi của {childName}
                 </h2>
-                <p className="text-xs sm:text-sm text-[#6E4E66]">
+                <p className="text-xs sm:text-sm text-[#5E4357]">
                   Chạm vào bất kỳ tấm phiếu nào để mở lại dấu xác nhận cho bố mẹ bấm "Đã trao quà".
                 </p>
               </div>
-              <span className="text-xs font-extrabold text-[#BE185D] tabular-nums">
+              <span className={`text-xs font-extrabold ${themeConfig.accentText} tabular-nums`}>
                 {progress.redeemedVouchers.length} phiếu
               </span>
             </div>
 
             {progress.redeemedVouchers.length === 0 ? (
-              <div className="rounded-2xl bg-[#FFF5F8] border border-dashed border-[#F8C6DA] p-6 text-center text-sm text-[#6E4E66]">
-                Ánh Viên chưa đổi Phiếu Đặc Quyền nào. Con gom đủ 15 sao trở lên để đổi tấm phiếu đầu tiên với bố mẹ nhé!
+              <div
+                className={`rounded-2xl ${themeConfig.subtleBg} border border-dashed ${themeConfig.softBorder} p-6 text-center text-sm text-[#5E4357]`}
+              >
+                {childName} chưa đổi Phiếu Đặc Quyền nào. Con gom đủ 15 sao trở lên để đổi tấm phiếu đầu tiên với bố mẹ nhé!
               </div>
             ) : (
-              <div className="divide-y divide-[#FCE4EE]">
+              <div className={`divide-y ${themeConfig.dividerBorder}`}>
                 {progress.redeemedVouchers.map((ticket) => (
                   <div
                     key={ticket.id}
@@ -680,14 +795,14 @@ export const DinoCollectionView: React.FC<DinoCollectionViewProps> = ({
                         <span aria-hidden="true">·</span>
                         <span
                           className={
-                            ticket.fulfilled ? 'text-[#047857]' : 'text-[#E11D74]'
+                            ticket.fulfilled ? 'text-[#047857]' : themeConfig.accentText
                           }
                         >
                           {ticket.fulfilled ? 'Bố mẹ đã trao quà' : 'Chờ bố mẹ trao quà'}
                         </span>
                       </div>
                       <h3 className="text-base font-extrabold text-[#2B1B27]">
-                        {ticket.title}
+                        {t(ticket.title)}
                       </h3>
                     </div>
 

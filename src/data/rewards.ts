@@ -464,3 +464,243 @@ export function getStickerById(id: string | null): DinoStickerItem | undefined {
 export function getOutfitById(id: string): RobotOutfitItem {
   return ROBOT_OUTFITS.find((o) => o.id === id) ?? ROBOT_OUTFITS[0];
 }
+
+/* =========================================================================
+ * THEME-SYNCED REWARD LABELS, 8 ROOM ITEMS & 3 TITLE BADGES (GIRL / BOY / FOREST)
+ * Keeps identical localStorage item IDs & badge IDs so progress never resets!
+ * ========================================================================= */
+export type RewardThemeId = 'girl' | 'boy' | 'forest';
+
+export interface RewardThemeMeta {
+  roomTabTitle: string;
+  roomTabShort: string;
+  roomShopTitle: string;
+  roomBadgePrefix: string;
+  roomHeaderHint: string;
+  titleSectionHeading: string;
+  voucherHeaderLabel: string;
+}
+
+export const REWARD_THEME_META: Record<RewardThemeId, RewardThemeMeta> = {
+  girl: {
+    roomTabTitle: 'Trang Trí Lâu Đài',
+    roomTabShort: 'Phòng Lâu Đài',
+    roomShopTitle: 'Cửa Hàng Nội Thất & Thú Cưng Lâu Đài',
+    roomBadgePrefix: 'Phòng của Công chúa Melody',
+    roomHeaderHint: 'trang trí phòng Công chúa Melody',
+    titleSectionHeading: '3 Huy hiệu Danh hiệu Vương Quốc Kẹo Ngọt',
+    voucherHeaderLabel: 'PHIẾU ĐẶC QUYỀN HOÀNG GIA · VƯƠNG QUỐC KẸO NGỌT',
+  },
+  boy: {
+    roomTabTitle: 'Trang Trí Trạm Vũ Trụ',
+    roomTabShort: 'Trạm Vũ Trụ',
+    roomShopTitle: 'Cửa Hàng Thiết Bị & Robot Trạm Vũ Trụ',
+    roomBadgePrefix: 'Trạm Vũ Trụ Siêu Nhân',
+    roomHeaderHint: 'trang trí Trạm Vũ Trụ',
+    titleSectionHeading: '3 Huy hiệu Danh hiệu Dải Ngân Hà',
+    voucherHeaderLabel: 'PHIẾU ĐẶC QUYỀN CHỈ HUY · TRẠM VŨ TRỤ SIÊU NHÂN',
+  },
+  forest: {
+    roomTabTitle: 'Trang Trí Nhà Cây Xanh',
+    roomTabShort: 'Nhà Cây Xanh',
+    roomShopTitle: 'Cửa Hàng Nội Thất & Thú Cưng Rừng Xanh',
+    roomBadgePrefix: 'Nhà Cây Rừng Xanh',
+    roomHeaderHint: 'trang trí Nhà Cây Rừng Xanh',
+    titleSectionHeading: '3 Huy hiệu Danh hiệu Khu Rừng Tri Thức',
+    voucherHeaderLabel: 'PHIẾU ĐẶC QUYỀN THÁM HIỂM · KHU RỪNG TRI THỨC',
+  },
+};
+
+const BOY_ROOM_ITEMS: CastleRoomItem[] = [
+  {
+    id: 'room-rug',
+    name: 'Thảm Bản Đồ Ngân Hà',
+    category: 'Trang trí',
+    description: 'Thảm tròn xanh vũ trụ in dải ngân hà trải ngay giữa khoang Trạm Vũ Trụ.',
+    cost: 6,
+    accentColor: '#0EA5E9',
+  },
+  {
+    id: 'room-starlamp',
+    name: 'Đèn Hành Tinh Phát Sáng',
+    category: 'Trang trí',
+    description: 'Chùm đèn Sao Thổ và tinh vân treo trần tỏa ánh sáng cực ngầu cho khoang lái.',
+    cost: 8,
+    accentColor: '#F59E0B',
+  },
+  {
+    id: 'room-sofa',
+    name: 'Ghế Chỉ Huy Phi Hành Gia',
+    category: 'Nội thất',
+    description: 'Chiếc ghế chỉ huy xanh dương – bạc êm ái dành riêng cho Siêu nhân nhí!',
+    cost: 10,
+    accentColor: '#0284C7',
+  },
+  {
+    id: 'room-teatable',
+    name: 'Bàn Radar & Mô Hình Tên Lửa',
+    category: 'Nội thất',
+    description: 'Bàn điều khiển màn hình xanh ngọc kèm mô hình tên lửa sẵn sàng cất cánh.',
+    cost: 10,
+    accentColor: '#14B8A6',
+  },
+  {
+    id: 'room-rainbow',
+    name: 'Hành Tinh Sao Thổ & Sao Băng',
+    category: 'Trang trí',
+    description: 'Hành tinh Sao Thổ rực rỡ cùng mưa sao băng bay ngang cửa sổ tròn vũ trụ!',
+    cost: 12,
+    accentColor: '#38BDF8',
+  },
+  {
+    id: 'room-petcat',
+    name: 'Robot Trợ Lý Mini',
+    category: 'Bạn đồng hành',
+    description: 'Chú robot nhỏ mắt sáng xanh ngọc thích cổ vũ bé giải toán siêu tốc!',
+    cost: 12,
+    accentColor: '#06B6D4',
+  },
+  {
+    id: 'room-bookshelf',
+    name: 'Kính Thiên Văn & Tủ Sách',
+    category: 'Nội thất',
+    description: 'Tủ sách khoa học vũ trụ kèm kính thiên văn ngắm các vì sao xa xôi.',
+    cost: 14,
+    accentColor: '#2563EB',
+  },
+  {
+    id: 'room-petunicorn',
+    name: 'Tên Lửa Siêu Tốc Mini',
+    category: 'Thiết bị VIP',
+    description: 'Chiếc tên lửa siêu thanh cực chất sẵn sàng cùng bé chinh phục Dải Ngân Hà!',
+    cost: 18,
+    accentColor: '#0284C7',
+  },
+];
+
+const FOREST_ROOM_ITEMS: CastleRoomItem[] = [
+  {
+    id: 'room-rug',
+    name: 'Thảm Cỏ Hoa Nắng',
+    category: 'Trang trí',
+    description: 'Chiếc thảm xanh lá êm ái điểm hoa cúc trắng trải ngay giữa Nhà Cây.',
+    cost: 6,
+    accentColor: '#10B981',
+  },
+  {
+    id: 'room-starlamp',
+    name: 'Đèn Lồng Đom Đóm',
+    category: 'Trang trí',
+    description: 'Chùm đèn lồng vàng ấm áp như ánh đom đóm lung linh trên trần nhà cây.',
+    cost: 8,
+    accentColor: '#F59E0B',
+  },
+  {
+    id: 'room-sofa',
+    name: 'Ghế Gỗ Mềm Rừng Xanh',
+    category: 'Nội thất',
+    description: 'Ghế sofa xanh lá bọc đệm lá mềm kèm gối nắng ấm áp để nghỉ ngơi.',
+    cost: 10,
+    accentColor: '#059669',
+  },
+  {
+    id: 'room-teatable',
+    name: 'Bàn Gỗ Mật Ong & Trái Cây',
+    category: 'Nội thất',
+    description: 'Bàn gỗ sồi mộc mạc bày sẵn hũ mật ong vàng và giỏ táo chín mọng.',
+    cost: 10,
+    accentColor: '#D97706',
+  },
+  {
+    id: 'room-rainbow',
+    name: 'Cầu Vồng Sau Mưa Rừng',
+    category: 'Trang trí',
+    description: 'Dải cầu vồng tươi sáng bắc ngang vòm cây xanh mướt ngoài khung cửa sổ!',
+    cost: 12,
+    accentColor: '#10B981',
+  },
+  {
+    id: 'room-petcat',
+    name: 'Bạn Sóc Nâu Nhỏ',
+    category: 'Thú cưng',
+    description: 'Chú sóc đuôi xù lanh lợi ôm hạt dẻ luôn cổ vũ bé học thật vui!',
+    cost: 12,
+    accentColor: '#EA580C',
+  },
+  {
+    id: 'room-bookshelf',
+    name: 'Kệ Sách Lá Xanh',
+    category: 'Nội thất',
+    description: 'Kệ gỗ tự nhiên xếp đầy sách khám phá thiên nhiên và Toán lớp 2.',
+    cost: 14,
+    accentColor: '#047857',
+  },
+  {
+    id: 'room-petunicorn',
+    name: 'Bạn Hươu Sao Nhỏ',
+    category: 'Thú cưng',
+    description: 'Chú hươu sao hiền lành đốm trắng đến làm bạn thân trong Nhà Cây Xanh!',
+    cost: 18,
+    accentColor: '#16A34A',
+  },
+];
+
+export function getThemedRoomItems(theme: RewardThemeId): CastleRoomItem[] {
+  if (theme === 'boy') return BOY_ROOM_ITEMS;
+  if (theme === 'forest') return FOREST_ROOM_ITEMS;
+  return CASTLE_ROOM_ITEMS;
+}
+
+const BOY_TITLE_BADGES: TitleBadgeConfig[] = [
+  {
+    id: 'title-bunny',
+    name: 'Phi Hành Gia Chăm Chỉ',
+    requirementText: 'Học ít nhất 1 ngày hoặc hoàn thành 5 câu Toán',
+    accentColor: '#0284C7',
+    bgTint: '#E0F2FE',
+  },
+  {
+    id: 'title-princess',
+    name: 'Siêu Nhân Tính Nhẩm',
+    requirementText: 'Trả lời đúng 15 câu Toán hoặc đạt chuỗi 4 câu đúng liên tiếp',
+    accentColor: '#0D9488',
+    bgTint: '#CCFBF1',
+  },
+  {
+    id: 'title-queen',
+    name: 'Chỉ Huy Vũ Trụ',
+    requirementText: 'Tích lũy 30 sao vàng hoặc hoàn thành 3 Lâu đài Học kì 1',
+    accentColor: '#D97706',
+    bgTint: '#FEF3C7',
+  },
+];
+
+const FOREST_TITLE_BADGES: TitleBadgeConfig[] = [
+  {
+    id: 'title-bunny',
+    name: 'Sóc Nhỏ Chăm Chỉ',
+    requirementText: 'Học ít nhất 1 ngày hoặc hoàn thành 5 câu Toán',
+    accentColor: '#059669',
+    bgTint: '#DCFCE7',
+  },
+  {
+    id: 'title-princess',
+    name: 'Thám Hiểm Tính Nhẩm',
+    requirementText: 'Trả lời đúng 15 câu Toán hoặc đạt chuỗi 4 câu đúng liên tiếp',
+    accentColor: '#0D9488',
+    bgTint: '#CCFBF1',
+  },
+  {
+    id: 'title-queen',
+    name: 'Thủ Lĩnh Rừng Xanh',
+    requirementText: 'Tích lũy 30 sao vàng hoặc hoàn thành 3 Lâu đài Học kì 1',
+    accentColor: '#D97706',
+    bgTint: '#FEF3C7',
+  },
+];
+
+export function getThemedTitleBadges(theme: RewardThemeId): TitleBadgeConfig[] {
+  if (theme === 'boy') return BOY_TITLE_BADGES;
+  if (theme === 'forest') return FOREST_TITLE_BADGES;
+  return TITLE_BADGES;
+}

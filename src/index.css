@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: Georgia, 'Times New Roman', Times, serif;
-  --font-sans: Georgia, 'Times New Roman', Times, serif;
-  --font-serif: Georgia, 'Times New Roman', Times, serif;
-  --font-mono: Georgia, 'Times New Roman', Times, serif;
+  --font-display: 'Nunito', ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Nunito', ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Nunito', ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Nunito', ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, sans-serif;
 }
 
 @layer base {
@@ -15,7 +15,7 @@
   select,
   textarea,
   svg text {
-    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-family: var(--font-sans);
   }
 
   html {
@@ -23,15 +23,45 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  body {
+    font-weight: 500;
+  }
+
   h1,
   h2,
   h3,
   .font-display {
-    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-family: var(--font-display);
+    text-wrap: balance;
   }
 }
 
-/* Pastel Pink Candy Cloud sky matching the Princess Melody theme */
+/* Theme-aware soft canvas backgrounds: Girl (Pastel Pink), Boy (Sky Blue & Mint), Forest (Meadow Green & Warm Sun) */
+:root,
+html[data-theme='girl'] {
+  --theme-accent: #e11d74;
+  --theme-accent-strong: #be185d;
+  --theme-border: #f8c8dc;
+  --theme-soft: #ffe4ee;
+  --theme-surface: #fff9fb;
+}
+
+html[data-theme='boy'] {
+  --theme-accent: #0284c7;
+  --theme-accent-strong: #0369a1;
+  --theme-border: #bae6fd;
+  --theme-soft: #e0f2fe;
+  --theme-surface: #f4faff;
+}
+
+html[data-theme='forest'] {
+  --theme-accent: #059669;
+  --theme-accent-strong: #047857;
+  --theme-border: #a7f3d0;
+  --theme-soft: #dcfce7;
+  --theme-surface: #f5fdf7;
+}
+
 .space-canvas {
   background-color: #FFEBF2;
   background-image:
@@ -39,6 +69,48 @@
     radial-gradient(circle at 86% 18%, rgba(255, 243, 196, 0.55) 0%, transparent 36%),
     radial-gradient(circle at 50% 85%, rgba(255, 255, 255, 0.85) 0%, transparent 52%),
     linear-gradient(180deg, #FFDCE8 0%, #FFEBF2 48%, #FFF5F8 100%);
+  transition: background-color 0.25s ease;
+}
+
+html[data-theme='boy'] .space-canvas {
+  background-color: #E0F2FE;
+  background-image:
+    radial-gradient(circle at 14% 12%, rgba(255, 255, 255, 0.8) 0%, transparent 34%),
+    radial-gradient(circle at 84% 18%, rgba(204, 251, 241, 0.7) 0%, transparent 38%),
+    radial-gradient(circle at 50% 88%, rgba(255, 255, 255, 0.85) 0%, transparent 52%),
+    linear-gradient(180deg, #DBEAFE 0%, #E6F6FF 48%, #F0FDFA 100%);
+}
+
+html[data-theme='forest'] .space-canvas {
+  background-color: #ECFDF5;
+  background-image:
+    radial-gradient(circle at 14% 14%, rgba(255, 255, 255, 0.78) 0%, transparent 34%),
+    radial-gradient(circle at 86% 16%, rgba(254, 243, 199, 0.72) 0%, transparent 38%),
+    radial-gradient(circle at 50% 86%, rgba(255, 255, 255, 0.85) 0%, transparent 52%),
+    linear-gradient(180deg, #DCFCE7 0%, #ECFDF5 48%, #FEFCE8 100%);
+}
+
+@keyframes countdown-digit {
+  0% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0.92;
+    transform: scale(0.96);
+  }
+}
+
+.animate-countdown-digit {
+  animation: countdown-digit 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* 3D Flashcard flip helpers */

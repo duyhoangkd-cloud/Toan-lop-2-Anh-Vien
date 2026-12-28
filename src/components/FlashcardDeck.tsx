@@ -5,6 +5,7 @@ import { getPlanetDemoPresets } from '../engine/walkthroughBuilder';
 import { soundEngine } from '../utils/sound';
 import { RobotMascot } from './RobotMascot';
 import { RobotDemoModal } from './RobotDemoModal';
+import { usePersonalization } from '../context/PersonalizationContext';
 
 interface FlashcardDeckProps {
   planet: PlanetConfig;
@@ -17,6 +18,7 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
   onStartPractice,
   onBack,
 }) => {
+  const { titledChildName, themeConfig } = usePersonalization();
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [demoOpen, setDemoOpen] = useState(false);
@@ -72,9 +74,9 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
 
       {/* Heading */}
       <div>
-        <p className="text-sm font-bold text-[#BE185D]">{planet.name}</p>
+        <p className={`text-sm font-bold ${themeConfig.accentText}`}>{planet.name}</p>
         <h2 className="text-2xl sm:text-3xl font-extrabold text-[#3B2335] mt-0.5">
-          Bí kíp siêu ngắn cùng Melody
+          Bí kíp siêu ngắn cùng {themeConfig.companionName}
         </h2>
       </div>
 
@@ -125,7 +127,7 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
             <div className="col-start-1 row-start-1 min-h-[250px] sm:min-h-[270px] backface-hidden rotate-y-180 bg-[#FFF3C4]/85 border border-[#FCD34D] rounded-3xl p-5 sm:p-7 shadow-sm flex flex-col justify-between gap-3">
               <div className="space-y-2">
                 <div className="text-xs font-bold text-[#92400E]">
-                  Mặt sau · Bí kíp cho Công chúa Ánh Viên
+                  Mặt sau · Bí kíp cho {titledChildName}
                 </div>
                 <h3 className="text-lg sm:text-xl font-extrabold text-[#BE185D] leading-snug">
                   {current.backTitle}
@@ -192,7 +194,7 @@ export const FlashcardDeck: React.FC<FlashcardDeckProps> = ({
             className="w-full sm:w-auto min-h-[48px] px-4 py-2.5 rounded-xl bg-[#7E22CE] hover:bg-[#6B21A8] text-white font-bold text-sm shadow-xs active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
           >
             <Film className="w-4 h-4 shrink-0" />
-            Xem Melody giải mẫu
+            Xem hướng dẫn giải mẫu
           </button>
         </div>
       )}

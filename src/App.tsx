@@ -1,15 +1,13 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   BarChart3,
-  Castle,
-  ClipboardCheck,
   Crown,
   Gift,
-  Hourglass,
+  Home,
+  Leaf,
   Music,
-  Pause,
-  Play,
-  RotateCcw,
+  Rocket,
+  Settings,
   Star,
   Volume2,
   VolumeX,
@@ -17,12 +15,15 @@ import {
 import {
   ButChiProgress,
   CastleRoomItemId,
+  EnglishUnit,
   ExamHistoryItem,
   NavTab,
   ParentVoucherItem,
   PlanetConfig,
   PlanetId,
+  SubjectSubTab,
   TitleBadgeId,
+  VietnameseUnit,
 } from './types';
 import {
   buyCastleRoomItem,
@@ -31,9 +32,11 @@ import {
   loadProgress,
   markVoucherFulfilled,
   openGachaBoxReward,
+  recordEnglishResult,
   recordExamResult,
   recordMistakeReviewResult,
   recordPracticeResult,
+  recordVietnameseResult,
   redeemParentVoucher,
   saveProgress,
   toggleCastleRoomItem,
@@ -41,14 +44,37 @@ import {
 import { getStickerById } from './data/rewards';
 import { soundEngine } from './utils/sound';
 import { OutfitProvider } from './context/OutfitContext';
-import { SpaceMapView } from './components/SpaceMapView';
+import {
+  PersonalizationProvider,
+  usePersonalization,
+} from './context/PersonalizationContext';
+import {
+  adminExpireTrialNow,
+  adminResetFullTrial,
+  adminSetRemainingMinutes,
+  adminUnlockCurrentDevice,
+  DeviceLicenseState,
+  getRemainingTrialMs,
+  loadLicenseState,
+  unlockCurrentDevice,
+} from './utils/license';
+import { HomeSubjectsView } from './components/HomeSubjectsView';
+import { SubjectDetailView } from './components/SubjectDetailView';
+import { SubjectId } from './data/subjects';
 import { MistakeReviewConfig, PracticeSession } from './components/PracticeSession';
-import { MockExamView } from './components/MockExamView';
+import { VietnameseSession } from './components/VietnameseSession';
+import { EnglishSession } from './components/EnglishSession';
 import { DinoCollectionView } from './components/DinoCollectionView';
 import { ProgressView } from './components/ProgressView';
-import { RestReminderModal } from './components/RestReminderModal';
 import { StickerArt } from './components/StickerArt';
 import { OfflineIndicator, PWAInstallButton } from './components/PWAInstallControls';
+import { PersonalizationModal } from './components/PersonalizationModal';
+import {
+  AdminToolsModal,
+  LockOverlayStage,
+  TrialCountdownBadge,
+  TrialLockSystem,
+} from './components/TrialLicenseOverlay';
 
 interface ActivePractice {
   planet?: PlanetConfig;
@@ -57,6 +83,15 @@ interface ActivePractice {
 }
 
 export default function App() {
+  return (
+    <PersonalizationProvider>
+      <AppShell />
+    </PersonalizationProvider>
+  );
+}
+
+function AppShell() {
+  const { profile, themeConfig, titledChildName } = usePersonalization();
   const [progress, setProgress] = useState<ButChiProgress>(() => {
     const loaded = loadProgress();
     soundEngine.setSfxEnabled(loaded.soundEnabled);
@@ -64,16 +99,32 @@ export default function App() {
     return loaded;
   });
 
-  // 20-minute eye-protection countdown cycle
-  const STUDY_CYCLE_SECONDS = 20 * 60;
+  // 5-day (120h) device-bound trial & license state
+  const [license, setLicense] = useState<DeviceLicenseState>(() => loadLicenseState());
+  const [remainingTrialMs, setRemainingTrialMs] = useState<number>(() =>
+    getRemainingTrialMs(loadLicenseState())
+  );
+  const [lockStage, setLockStage] = useState<LockOverlayStage>(() => {
+    const init = loadLicenseState();
+    return !init.isUnlocked && getRemainingTrialMs(init) <= 0 ? 'countdown' : 'hidden';
+  });
+  const [lockPreviewMode, setLockPreviewMode] = useState<boolean>(false);
+  const [adminOpen, setAdminOpen] = useState<boolean>(false);
+  const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
+  const [welcomeOpen, setWelcomeOpen] = useState<boolean>(() => {
+    const init = loadLicenseState();
+    const isExpired = !init.isUnlocked && getRemainingTrialMs(init) <= 0;
+    return !profile.hasCompletedWelcome && !isExpired;
+  });
+
   const [activeTab, setActiveTab] = useState<NavTab>('map');
+  const [selectedSubject, setSelectedSubject] = useState<SubjectId | null>(null);
+  const [selectedSubjectTab, setSelectedSubjectTab] = useState<SubjectSubTab | null>(null);
+  const [isMathExamRunning, setIsMathExamRunning] = useState<boolean>(false);
   const [activePractice, setActivePractice] = useState<ActivePractice | null>(null);
-  const [studySecondsLeft, setStudySecondsLeft] = useState<number>(STUDY_CYCLE_SECONDS);
-  const [timerPaused, setTimerPaused] = useState<boolean>(false);
-  const [timerMenuOpen, setTimerMenuOpen] = useState<boolean>(false);
+  const [activeVietnameseUnit, setActiveVietnameseUnit] = useState<VietnameseUnit | null>(null);
+  const [activeEnglishUnit, setActiveEnglishUnit] = useState<EnglishUnit | null>(null);
   const [audioMenuOpen, setAudioMenuOpen] = useState<boolean>(false);
-  const [restModalOpen, setRestModalOpen] = useState<boolean>(false);
-  const timerMenuRef = useRef<HTMLDivElement | null>(null);
   const audioMenuRef = useRef<HTMLDivElement | null>(null);
 
   // Unlock gentle 4-track study BGM on first user gesture if musicEnabled is on
@@ -97,36 +148,58 @@ export default function App() {
     };
   }, [progress.musicEnabled]);
 
-  // Automatic 15:00 countdown timer running immediately when app opens
+  // Live 1-second 5-day trial countdown watcher
   useEffect(() => {
-    if (timerPaused || restModalOpen) return;
-    if (studySecondsLeft <= 0) {
-      soundEngine.playFlip();
-      setRestModalOpen(true);
-      setTimerMenuOpen(false);
+    if (license.isUnlocked) {
+      setRemainingTrialMs(0);
       return;
     }
-    const id = window.setInterval(() => {
-      setStudySecondsLeft((s) => (s > 0 ? s - 1 : 0));
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [timerPaused, restModalOpen, studySecondsLeft]);
 
-  // Close timer or audio popover when clicking outside or pressing Escape
+    const tick = () => {
+      const rem = getRemainingTrialMs(license, Date.now());
+      setRemainingTrialMs(rem);
+      if (rem <= 0 && !adminOpen) {
+        setLockPreviewMode(false);
+        setSettingsOpen(false);
+        setWelcomeOpen(false);
+        setLockStage((cur) => (cur === 'hidden' ? 'countdown' : cur));
+      }
+    };
+
+    tick();
+    const id = window.setInterval(tick, 1000);
+    return () => window.clearInterval(id);
+  }, [license, adminOpen]);
+
+  const handleCountdownFinish = useCallback(() => {
+    setLockStage('locked');
+  }, []);
+
+  const handleAttemptUnlock = useCallback(
+    (rawKey: string) => {
+      const res = unlockCurrentDevice(license, rawKey);
+      if (res.success) {
+        setLicense(res.next);
+        setRemainingTrialMs(0);
+        setLockPreviewMode(false);
+        setLockStage('hidden');
+      }
+      return { success: res.success, error: res.error };
+    },
+    [license]
+  );
+
+  // Close audio popover when clicking outside or pressing Escape
   useEffect(() => {
-    if (!timerMenuOpen && !audioMenuOpen) return;
+    if (!audioMenuOpen) return;
     const handleOutside = (e: MouseEvent) => {
       const target = e.target as Node;
-      if (timerMenuOpen && timerMenuRef.current && !timerMenuRef.current.contains(target)) {
-        setTimerMenuOpen(false);
-      }
-      if (audioMenuOpen && audioMenuRef.current && !audioMenuRef.current.contains(target)) {
+      if (audioMenuRef.current && !audioMenuRef.current.contains(target)) {
         setAudioMenuOpen(false);
       }
     };
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setTimerMenuOpen(false);
         setAudioMenuOpen(false);
       }
     };
@@ -136,30 +209,7 @@ export default function App() {
       document.removeEventListener('mousedown', handleOutside);
       document.removeEventListener('keydown', handleEsc);
     };
-  }, [timerMenuOpen, audioMenuOpen]);
-
-  const formattedStudyTimer = `${String(Math.floor(studySecondsLeft / 60)).padStart(
-    2,
-    '0'
-  )}:${String(studySecondsLeft % 60).padStart(2, '0')}`;
-
-  const handleToggleTimerPause = () => {
-    soundEngine.playClick();
-    setTimerPaused((p) => !p);
-  };
-
-  const handleResetStudyTimer = () => {
-    soundEngine.playClick();
-    setStudySecondsLeft(STUDY_CYCLE_SECONDS);
-    setTimerPaused(false);
-    setTimerMenuOpen(false);
-  };
-
-  const handleResumeAfterRest = () => {
-    setRestModalOpen(false);
-    setStudySecondsLeft(STUDY_CYCLE_SECONDS);
-    setTimerPaused(false);
-  };
+  }, [audioMenuOpen]);
 
   const handleToggleSfx = () => {
     const nextEnabled = !progress.soundEnabled;
@@ -186,19 +236,104 @@ export default function App() {
   const handleNavChange = (tab: NavTab) => {
     soundEngine.playClick();
     setActivePractice(null);
+    setActiveVietnameseUnit(null);
+    setActiveEnglishUnit(null);
+    setIsMathExamRunning(false);
+    setSelectedSubject(null);
+    setSelectedSubjectTab(null);
     setActiveTab(tab);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleSelectSubject = (subjectId: SubjectId) => {
+    setIsMathExamRunning(false);
+    setSelectedSubject(subjectId);
+    setSelectedSubjectTab(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenMathExam = () => {
+    soundEngine.playClick();
+    setActivePractice(null);
+    setActiveVietnameseUnit(null);
+    setActiveEnglishUnit(null);
+    setIsMathExamRunning(false);
+    setActiveTab('map');
+    setSelectedSubject('math');
+    setSelectedSubjectTab('exam-1');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleStartPlanet = (planet: PlanetConfig, openFlashcards: boolean) => {
+    setActiveVietnameseUnit(null);
+    setActiveEnglishUnit(null);
+    setIsMathExamRunning(false);
+    setActiveTab('map');
+    setSelectedSubject('math');
+    setSelectedSubjectTab(planet.term === 1 ? 'term-1' : 'term-2');
     setActivePractice({ planet, openFlashcards });
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleStartVietnameseUnit = (unit: VietnameseUnit) => {
+    setActivePractice(null);
+    setActiveEnglishUnit(null);
+    setIsMathExamRunning(false);
+    setActiveTab('map');
+    setSelectedSubject('vietnamese');
+    setSelectedSubjectTab(unit.term === 1 ? 'term-1' : 'term-2');
+    setActiveVietnameseUnit(unit);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleVietnameseComplete = (
+    unitId: string,
+    completedCount: number,
+    totalCount: number
+  ) => {
+    const { next, earnedStars, goldStarsAwarded } = recordVietnameseResult(
+      progress,
+      unitId,
+      completedCount,
+      totalCount
+    );
+    setProgress(next);
+    return { earnedStars, goldStarsAwarded };
+  };
+
+  const handleStartEnglishUnit = (unit: EnglishUnit) => {
+    setActivePractice(null);
+    setActiveVietnameseUnit(null);
+    setIsMathExamRunning(false);
+    setActiveTab('map');
+    setSelectedSubject('english');
+    setSelectedSubjectTab(unit.category);
+    setActiveEnglishUnit(unit);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleEnglishComplete = (
+    unitId: string,
+    completedCount: number,
+    totalCount: number
+  ) => {
+    const { next, earnedStars, goldStarsAwarded } = recordEnglishResult(
+      progress,
+      unitId,
+      completedCount,
+      totalCount
+    );
+    setProgress(next);
+    return { earnedStars, goldStarsAwarded };
   };
 
   const handleStartMistakeReview = (
     title: string,
     targets: { planetId: PlanetId; topicTag: string }[]
   ) => {
+    setActiveVietnameseUnit(null);
+    setActiveEnglishUnit(null);
+    setIsMathExamRunning(false);
     setActivePractice({
       mistakeReview: { title, targets },
       openFlashcards: false,
@@ -323,43 +458,53 @@ export default function App() {
     label: string;
     icon: React.ComponentType<{ className?: string }>;
   }[] = [
-    { id: 'map', label: 'Vương quốc', icon: Castle },
-    { id: 'exam', label: 'Thi thử HK1', icon: ClipboardCheck },
+    { id: 'map', label: 'Trang chủ', icon: Home },
     { id: 'dinos', label: 'Kho quà', icon: Gift },
     { id: 'progress', label: 'Tiến độ', icon: BarChart3 },
   ];
 
-  const showMobileBottomNav = !activePractice;
+  const showMobileBottomNav =
+    !activePractice && !activeVietnameseUnit && !activeEnglishUnit && !isMathExamRunning;
+
+  const BrandIcon =
+    profile.theme === 'boy' ? Rocket : profile.theme === 'forest' ? Leaf : Crown;
+
+  const isRealExpired = !license.isUnlocked && remainingTrialMs <= 0;
 
   return (
     <OutfitProvider outfitId={progress.equippedOutfitId}>
       <div className="min-h-screen space-canvas flex flex-col">
         {/* TOP BAR */}
-        <header className="sticky top-0 z-30 h-14 md:h-16 bg-[#FFF9FB]/95 backdrop-blur-md border-b border-[#F9C6D9]">
-          <div className="max-w-6xl mx-auto h-full px-3 sm:px-6 flex items-center justify-between gap-2 md:gap-8">
-            {/* Zone 1: Single-line Brand Wordmark + Crown / Equipped Sticker */}
+        <header
+          className={`sticky top-0 z-30 h-14 md:h-16 ${themeConfig.headerBg} backdrop-blur-md border-b ${themeConfig.headerBorder} transition-colors`}
+        >
+          <div className="max-w-6xl mx-auto h-full px-2.5 sm:px-6 flex items-center justify-between gap-1.5 sm:gap-3 md:gap-8">
+            {/* Zone 1: Single-line Theme-Synced Brand Wordmark */}
             <button
               type="button"
               onClick={() => handleNavChange('map')}
-              className="inline-flex items-center gap-1.5 sm:gap-2 font-display text-[15px] sm:text-xl font-extrabold text-[#3B2335] tracking-tight whitespace-nowrap shrink-0 hover:text-[#E11D74] transition-colors"
+              className="inline-flex items-center gap-1.5 sm:gap-2 font-display text-[13px] sm:text-xl font-extrabold text-[#3B2335] tracking-tight whitespace-nowrap min-w-0 hover:opacity-85 transition-opacity"
             >
               {equippedSticker ? (
                 <StickerArt sticker={equippedSticker} unlocked size="sm" />
               ) : (
-                <span className="w-8 h-8 rounded-xl bg-[#FFE4EE] border border-[#F9A8D4] text-[#E11D74] flex items-center justify-center shrink-0">
-                  <Crown className="w-4 h-4 fill-[#FF85B3]" />
+                <span
+                  className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl ${themeConfig.softBg} border ${themeConfig.softBorder} ${themeConfig.accentText} flex items-center justify-center shrink-0`}
+                >
+                  <BrandIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </span>
               )}
-              <span>Công Chúa Melody</span>
+              <span className="truncate">{themeConfig.brandTitle}</span>
             </button>
 
             {/* Zone 2: Desktop Single-Line Navigation Links */}
             <nav
-              className="hidden md:flex items-center gap-6 text-sm font-bold text-[#6E4E66]"
+              className="hidden md:flex items-center gap-6 text-sm font-bold text-[#6E4E66] shrink-0"
               aria-label="Điều hướng chính"
             >
               {navItems.map((item) => {
-                const isActive = !activePractice && activeTab === item.id;
+                const isActive =
+                  !activePractice && !activeVietnameseUnit && !activeEnglishUnit && activeTab === item.id;
                 return (
                   <button
                     key={item.id}
@@ -367,7 +512,7 @@ export default function App() {
                     onClick={() => handleNavChange(item.id)}
                     className={`py-1 whitespace-nowrap shrink-0 transition-colors border-b-2 ${
                       isActive
-                        ? 'text-[#BE185D] border-[#E11D74]'
+                        ? `${themeConfig.activeNavText} ${themeConfig.activeNavBorder}`
                         : 'border-transparent hover:text-[#3B2335]'
                     }`}
                   >
@@ -377,17 +522,17 @@ export default function App() {
               })}
             </nav>
 
-            {/* Zone 3: Install PWA + Spendable Gold Stars + Audio + 15:00 Countdown Timer */}
-            <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
+            {/* Zone 3: Install PWA + Gold Stars + Audio + 5-Day Trial Countdown Pill + Personal Settings */}
+            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
               <PWAInstallButton />
               <button
                 type="button"
                 onClick={() => handleNavChange('dinos')}
-                className="min-h-[44px] px-2 sm:px-2.5 rounded-xl bg-[#FFF3C4]/80 hover:bg-[#FFF3C4] border border-[#FDE047] inline-flex items-center gap-1 text-xs sm:text-sm font-extrabold text-[#92400E] tabular-nums whitespace-nowrap transition-colors"
-                aria-label={`Công chúa Ánh Viên có ${progress.goldStars} sao vàng, chạm để đổi quà`}
-                title="Chạm để đổi Huy hiệu & Tủ đồ Melody"
+                className="min-h-[38px] sm:min-h-[42px] px-2 sm:px-2.5 rounded-xl bg-[#FFF3C4]/85 hover:bg-[#FFF3C4] border border-[#FDE047] inline-flex items-center gap-1 text-xs sm:text-sm font-extrabold text-[#92400E] tabular-nums whitespace-nowrap transition-colors shrink-0"
+                aria-label={`${titledChildName} có ${progress.goldStars} sao vàng, chạm để đổi quà`}
+                title="Chạm để mở Kho quà & Đổi sao thưởng"
               >
-                <Star className="w-4 h-4 text-[#F59E0B] fill-[#F59E0B]" />
+                <Star className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#F59E0B] fill-[#F59E0B]" />
                 {progress.goldStars}
               </button>
 
@@ -397,23 +542,22 @@ export default function App() {
                   type="button"
                   onClick={() => {
                     soundEngine.playClick();
-                    setTimerMenuOpen(false);
                     setAudioMenuOpen((open) => !open);
                   }}
                   aria-expanded={audioMenuOpen}
                   aria-haspopup="menu"
                   aria-label="Cài đặt Nhạc nền và Hiệu ứng âm thanh"
                   title="Bật / tắt Nhạc nền và Hiệu ứng âm thanh"
-                  className="relative min-w-[40px] sm:min-w-[44px] min-h-[44px] rounded-xl text-[#6E4E66] hover:bg-[#FFE4EE] flex items-center justify-center transition-colors"
+                  className={`relative min-w-[36px] sm:min-w-[42px] min-h-[38px] sm:min-h-[42px] rounded-xl text-[#6E4E66] ${themeConfig.primaryBtnHover} flex items-center justify-center transition-colors shrink-0`}
                 >
                   {progress.soundEnabled || progress.musicEnabled ? (
-                    <Volume2 className="w-5 h-5 text-[#E11D74]" />
+                    <Volume2 className={`w-4 h-4 sm:w-5 sm:h-5 ${themeConfig.accentText}`} />
                   ) : (
-                    <VolumeX className="w-5 h-5 text-[#A78B9F]" />
+                    <VolumeX className="w-4 h-4 sm:w-5 sm:h-5 text-[#94A3B8]" />
                   )}
                   {progress.musicEnabled && (
                     <span
-                      className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#F59E0B] ring-2 ring-[#FFF9FB]"
+                      className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#F59E0B] ring-2 ring-white"
                       aria-hidden="true"
                     />
                   )}
@@ -422,10 +566,10 @@ export default function App() {
                 {audioMenuOpen && (
                   <div
                     role="menu"
-                    className="absolute right-0 mt-2 w-64 bg-[#FFF9FB] border border-[#F9C6D9] rounded-2xl shadow-lg p-2.5 space-y-1.5 z-50 animate-pop"
+                    className={`absolute right-0 mt-2 w-64 bg-white border ${themeConfig.softBorder} rounded-2xl shadow-lg p-2.5 space-y-1.5 z-50 animate-pop`}
                   >
                     <div className="px-2.5 py-1 text-xs font-bold text-[#6E4E66]">
-                      Âm thanh Vương Quốc Kẹo Ngọt
+                      Âm thanh {themeConfig.brandTitle}
                     </div>
 
                     <button
@@ -433,7 +577,7 @@ export default function App() {
                       role="menuitemcheckbox"
                       aria-checked={progress.musicEnabled}
                       onClick={handleToggleMusic}
-                      className="w-full min-h-[48px] px-2.5 py-2 rounded-xl hover:bg-[#FFE4EE]/70 flex items-center justify-between gap-2.5 text-left transition-colors"
+                      className={`w-full min-h-[48px] px-2.5 py-2 rounded-xl ${themeConfig.primaryBtnHover} flex items-center justify-between gap-2.5 text-left transition-colors`}
                     >
                       <span className="flex items-center gap-2.5 min-w-0">
                         <span className="w-8 h-8 rounded-lg bg-[#FFF3C4] text-[#B45309] flex items-center justify-center shrink-0">
@@ -451,8 +595,8 @@ export default function App() {
                       <span
                         className={`w-10 h-6 rounded-full p-0.5 transition-colors flex items-center shrink-0 ${
                           progress.musicEnabled
-                            ? 'bg-[#E11D74] justify-end'
-                            : 'bg-[#E5D3DF] justify-start'
+                            ? `${themeConfig.primaryBtn.split(' ')[0]} justify-end`
+                            : 'bg-slate-200 justify-start'
                         }`}
                       >
                         <span className="w-5 h-5 rounded-full bg-white shadow-xs block" />
@@ -464,10 +608,12 @@ export default function App() {
                       role="menuitemcheckbox"
                       aria-checked={progress.soundEnabled}
                       onClick={handleToggleSfx}
-                      className="w-full min-h-[48px] px-2.5 py-2 rounded-xl hover:bg-[#FFE4EE]/70 flex items-center justify-between gap-2.5 text-left transition-colors"
+                      className={`w-full min-h-[48px] px-2.5 py-2 rounded-xl ${themeConfig.primaryBtnHover} flex items-center justify-between gap-2.5 text-left transition-colors`}
                     >
                       <span className="flex items-center gap-2.5 min-w-0">
-                        <span className="w-8 h-8 rounded-lg bg-[#FFE4EE] text-[#BE185D] flex items-center justify-center shrink-0">
+                        <span
+                          className={`w-8 h-8 rounded-lg ${themeConfig.softBg} ${themeConfig.accentText} flex items-center justify-center shrink-0`}
+                        >
                           <Volume2 className="w-4 h-4" />
                         </span>
                         <span className="min-w-0">
@@ -482,8 +628,8 @@ export default function App() {
                       <span
                         className={`w-10 h-6 rounded-full p-0.5 transition-colors flex items-center shrink-0 ${
                           progress.soundEnabled
-                            ? 'bg-[#E11D74] justify-end'
-                            : 'bg-[#E5D3DF] justify-start'
+                            ? `${themeConfig.primaryBtn.split(' ')[0]} justify-end`
+                            : 'bg-slate-200 justify-start'
                         }`}
                       >
                         <span className="w-5 h-5 rounded-full bg-white shadow-xs block" />
@@ -493,78 +639,58 @@ export default function App() {
                 )}
               </div>
 
-              {/* Live 15:00 Countdown Timer with Pause/Resume & Reset Popover */}
-              <div className="relative" ref={timerMenuRef}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundEngine.playClick();
-                    setAudioMenuOpen(false);
-                    setTimerMenuOpen((open) => !open);
-                  }}
-                  aria-expanded={timerMenuOpen}
-                  aria-haspopup="menu"
-                  aria-label={`Đồng hồ buổi học bảo vệ mắt còn ${formattedStudyTimer}`}
-                  title="Bấm để Tạm dừng, Tiếp tục hoặc Đặt lại đồng hồ 20 phút"
-                  className={`min-h-[44px] px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-mono font-bold tabular-nums inline-flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap transition-colors border ${
-                    timerPaused
-                      ? 'bg-[#FFF3C4] hover:bg-[#FDE68A] text-[#92400E] border-[#FCD34D]'
-                      : studySecondsLeft <= 60
-                      ? 'bg-[#FFF1F2] hover:bg-[#FFE4E6] text-[#BE123C] border-[#FDA4AF]'
-                      : 'bg-[#F3E8FF] hover:bg-[#E9D5FF] text-[#6B21A8] border-[#DDD6FE]'
-                  }`}
-                >
-                  <Hourglass className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-                  <span>{formattedStudyTimer}</span>
-                </button>
+              {/* Inline 5-Day Trial Countdown Pill (⏳ DD:HH:MM) — hidden when unlocked */}
+              <TrialCountdownBadge
+                license={license}
+                remainingMs={remainingTrialMs}
+                onClick={() => {
+                  setAudioMenuOpen(false);
+                  setLockPreviewMode(true);
+                  setLockStage('locked');
+                }}
+              />
 
-                {timerMenuOpen && (
-                  <div
-                    role="menu"
-                    className="absolute right-0 mt-2 w-56 bg-[#FFF9FB] border border-[#F9C6D9] rounded-2xl shadow-lg p-2 space-y-1 z-50 animate-pop"
-                  >
-                    <div className="px-3 py-1.5 text-xs font-semibold text-[#6E4E66]">
-                      {timerPaused
-                        ? 'Đồng hồ đang tạm dừng'
-                        : 'Buổi học 20 phút bảo vệ mắt'}
-                    </div>
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={handleToggleTimerPause}
-                      className="w-full min-h-[44px] px-3 py-2 rounded-xl hover:bg-[#FFE4EE]/70 text-sm font-bold text-[#3B2335] inline-flex items-center gap-2.5 transition-colors"
-                    >
-                      {timerPaused ? (
-                        <>
-                          <Play className="w-4 h-4 text-[#E11D74]" />
-                          Tiếp tục đếm ngược
-                        </>
-                      ) : (
-                        <>
-                          <Pause className="w-4 h-4 text-[#B45309]" />
-                          Tạm dừng đồng hồ
-                        </>
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={handleResetStudyTimer}
-                      className="w-full min-h-[44px] px-3 py-2 rounded-xl hover:bg-[#FFE4EE]/70 text-sm font-bold text-[#6E4E66] inline-flex items-center gap-2.5 transition-colors"
-                    >
-                      <RotateCcw className="w-4 h-4 text-[#7E22CE]" />
-                      Đặt lại 20:00
-                    </button>
-                  </div>
-                )}
-              </div>
+              {/* Compact Personalization & License Settings Button (⚙️) */}
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setAudioMenuOpen(false);
+                  setSettingsOpen(true);
+                }}
+                aria-label="Cài đặt tên bé, giao diện và bản quyền"
+                title="Cài đặt tên bé, giao diện & bản quyền"
+                className={`min-w-[36px] sm:min-w-[42px] min-h-[38px] sm:min-h-[42px] rounded-xl ${themeConfig.softBg} ${themeConfig.primaryBtnHover} border ${themeConfig.softBorder} ${themeConfig.accentText} flex items-center justify-center transition-colors shrink-0`}
+              >
+                <Settings className="w-4 h-4 sm:w-5 sm:h-5" />
+              </button>
             </div>
           </div>
         </header>
 
         {/* MAIN CONTENT */}
         <main className={`flex-1 ${showMobileBottomNav ? 'pb-20 md:pb-10' : 'pb-10'}`}>
-          {activePractice ? (
+          {activeEnglishUnit ? (
+            <EnglishSession
+              key={activeEnglishUnit.id}
+              unit={activeEnglishUnit}
+              onExit={() => {
+                setActiveEnglishUnit(null);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onCompleteUnit={handleEnglishComplete}
+            />
+          ) : activeVietnameseUnit ? (
+            <VietnameseSession
+              key={activeVietnameseUnit.id}
+              unit={activeVietnameseUnit}
+              onExit={() => {
+                setActiveVietnameseUnit(null);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onCompleteUnit={handleVietnameseComplete}
+            />
+          ) : activePractice ? (
             <PracticeSession
               key={
                 activePractice.mistakeReview
@@ -582,18 +708,40 @@ export default function App() {
               onCompleteMistakeReview={handleMistakeReviewComplete}
             />
           ) : activeTab === 'map' ? (
-            <SpaceMapView
-              progress={progress}
-              onStartPlanet={handleStartPlanet}
-              onOpenExam={() => handleNavChange('exam')}
-            />
-          ) : activeTab === 'exam' ? (
-            <MockExamView
-              onFinishExam={handleExamFinish}
-              onReviewPlanet={(planet) => handleStartPlanet(planet, false)}
-              onStartMistakeReview={handleStartMistakeReview}
-              onExitToMap={() => handleNavChange('map')}
-            />
+            selectedSubject === null ? (
+              <HomeSubjectsView
+                progress={progress}
+                onSelectSubject={handleSelectSubject}
+                onOpenRewards={() => handleNavChange('dinos')}
+                onToggleSound={handleToggleSfx}
+                onOpenSettings={() => setSettingsOpen(true)}
+              />
+            ) : (
+              <SubjectDetailView
+                subjectId={selectedSubject}
+                activeTab={selectedSubjectTab}
+                onChangeTab={setSelectedSubjectTab}
+                onBack={() => {
+                  setIsMathExamRunning(false);
+                  setSelectedSubject(null);
+                  setSelectedSubjectTab(null);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                progress={progress}
+                onStartPlanet={handleStartPlanet}
+                onStartVietnameseUnit={handleStartVietnameseUnit}
+                onStartEnglishUnit={handleStartEnglishUnit}
+                onFinishExam={handleExamFinish}
+                onStartMistakeReview={handleStartMistakeReview}
+                onExamRunningChange={setIsMathExamRunning}
+                onSwitchToMath={() => {
+                  setIsMathExamRunning(false);
+                  setSelectedSubject('math');
+                  setSelectedSubjectTab(null);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              />
+            )
           ) : activeTab === 'dinos' ? (
             <DinoCollectionView
               progress={progress}
@@ -609,7 +757,7 @@ export default function App() {
               progress={progress}
               onStartPlanet={handleStartPlanet}
               onStartMistakeReview={handleStartMistakeReview}
-              onStartExam={() => handleNavChange('exam')}
+              onStartExam={handleOpenMathExam}
               onOpenRewards={() => handleNavChange('dinos')}
               onResetProgress={handleResetProgress}
             />
@@ -619,10 +767,10 @@ export default function App() {
         {/* MOBILE BOTTOM TAB BAR */}
         {showMobileBottomNav && (
           <nav
-            className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FFF9FB]/95 backdrop-blur-md border-t border-[#F9C6D9] pb-safe"
+            className={`md:hidden fixed bottom-0 left-0 right-0 z-40 ${themeConfig.headerBg} backdrop-blur-md border-t ${themeConfig.headerBorder} pb-safe transition-colors`}
             aria-label="Thanh điều hướng di động"
           >
-            <div className="grid grid-cols-4 h-16 items-center">
+            <div className="grid grid-cols-3 h-16 items-center">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeTab === item.id;
@@ -632,7 +780,7 @@ export default function App() {
                     type="button"
                     onClick={() => handleNavChange(item.id)}
                     className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 transition-colors ${
-                      isActive ? 'text-[#E11D74]' : 'text-[#6E4E66]'
+                      isActive ? themeConfig.accentText : 'text-[#6E4E66]'
                     }`}
                   >
                     <Icon className={`w-5 h-5 ${isActive ? 'stroke-[2.5]' : 'stroke-2'}`} />
@@ -646,10 +794,80 @@ export default function App() {
           </nav>
         )}
 
-        {/* MELODY 15-MINUTE EYE-REST MODAL */}
-        <RestReminderModal
-          open={restModalOpen}
-          onResumeStudy={handleResumeAfterRest}
+        {/* FIRST-LAUNCH WELCOME OR PERSONALIZATION SETTINGS MODAL */}
+        <PersonalizationModal
+          open={settingsOpen || (welcomeOpen && lockStage === 'hidden')}
+          mode={settingsOpen ? 'settings' : 'welcome'}
+          onClose={() => {
+            setSettingsOpen(false);
+            setWelcomeOpen(false);
+          }}
+          license={license}
+          remainingMs={remainingTrialMs}
+          onAttemptUnlock={handleAttemptUnlock}
+          onOpenAdminPanel={() => setAdminOpen(true)}
+          onOpenQrDialog={() => {
+            setLockPreviewMode(true);
+            setLockStage('locked');
+          }}
+        />
+
+        {/* 3-SECOND COUNTDOWN OVERLAY + CUTE ZALO QR LOCK DIALOG */}
+        <TrialLockSystem
+          stage={lockStage}
+          canDismiss={lockPreviewMode || !isRealExpired}
+          onCountdownFinish={handleCountdownFinish}
+          onDismiss={() => {
+            if (!isRealExpired) {
+              setLockPreviewMode(false);
+              setLockStage('hidden');
+            }
+          }}
+          license={license}
+          onAttemptUnlock={handleAttemptUnlock}
+          onOpenAdminPanel={() => setAdminOpen(true)}
+        />
+
+        {/* ADMIN TOOLS MODAL (ADMIN0346) */}
+        <AdminToolsModal
+          open={adminOpen}
+          onClose={() => setAdminOpen(false)}
+          license={license}
+          remainingMs={remainingTrialMs}
+          onPreviewCountdown={() => {
+            setLockPreviewMode(true);
+            setLockStage('countdown');
+          }}
+          onTest59Min={() => {
+            const next = adminSetRemainingMinutes(license, 59);
+            setLicense(next);
+            setRemainingTrialMs(getRemainingTrialMs(next));
+            setLockPreviewMode(false);
+            setLockStage('hidden');
+          }}
+          onReset5Days={() => {
+            const next = adminResetFullTrial(license);
+            setLicense(next);
+            setRemainingTrialMs(getRemainingTrialMs(next));
+            setLockPreviewMode(false);
+            setLockStage('hidden');
+          }}
+          onUnlockThisDevice={() => {
+            const next = adminUnlockCurrentDevice(license);
+            setLicense(next);
+            setRemainingTrialMs(0);
+            setLockPreviewMode(false);
+            setLockStage('hidden');
+          }}
+          onExpireRealNow={() => {
+            const next = adminExpireTrialNow(license);
+            setLicense(next);
+            setRemainingTrialMs(0);
+            setLockPreviewMode(false);
+            setSettingsOpen(false);
+            setWelcomeOpen(false);
+            setLockStage('countdown');
+          }}
         />
 
         {/* OFFLINE MODE INDICATOR */}

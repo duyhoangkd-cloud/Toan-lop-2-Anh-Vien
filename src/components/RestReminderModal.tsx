@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Eye } from 'lucide-react';
 import { RobotMascot } from './RobotMascot';
 import { soundEngine } from '../utils/sound';
+import { usePersonalization } from '../context/PersonalizationContext';
 
 interface RestReminderModalProps {
   open: boolean;
@@ -12,6 +13,7 @@ export const RestReminderModal: React.FC<RestReminderModalProps> = ({
   open,
   onResumeStudy,
 }) => {
+  const { themeConfig, titledChildName } = usePersonalization();
   const [restSeconds, setRestSeconds] = useState(20);
 
   useEffect(() => {
@@ -32,27 +34,27 @@ export const RestReminderModal: React.FC<RestReminderModalProps> = ({
       aria-modal="true"
       aria-labelledby="rest-modal-title"
     >
-      <div className="bg-[#FFF9FB] border border-[#F9C6D9] rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-xl space-y-5 animate-pop">
-        <div className="inline-flex items-center gap-2 text-sm font-bold text-[#7E22CE]">
+      <div className={`bg-white border-2 ${themeConfig.modalBorder} rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-xl space-y-5 animate-pop`}>
+        <div className={`inline-flex items-center gap-2 text-sm font-bold ${themeConfig.accentText}`}>
           <Eye className="w-4 h-4" />
-          Góc Nghỉ Mắt Cùng Công Chúa Melody
+          Góc Nghỉ Mắt Cùng {themeConfig.companionName}
         </div>
 
         <RobotMascot
           mood="sleepy"
           size="lg"
-          message="Buổi học 20 phút của Công chúa Ánh Viên đã hoàn thành rồi! Con đứng dậy vươn vai, uống ngụm nước mát và nhìn ra xa cho đôi mắt nghỉ ngơi nhé!"
+          message={`Buổi học 20 phút của ${titledChildName} đã hoàn thành rồi! Con đứng dậy vươn vai, uống ngụm nước mát và nhìn ra xa cho đôi mắt nghỉ ngơi nhé!`}
         />
 
-        <div className="bg-[#F3E8FF] border border-[#DDD6FE] rounded-2xl p-4 text-center">
-          <p className="text-xs font-bold text-[#6B21A8]">
+        <div className={`${themeConfig.softBg} border ${themeConfig.softBorder} rounded-2xl p-4 text-center`}>
+          <p className={`text-xs font-bold ${themeConfig.accentText}`}>
             {restSeconds > 0
-              ? 'Nhìn ra xa thư giãn mắt cùng Melody'
-              : 'Đôi mắt của Công chúa Ánh Viên đã sáng khỏe trở lại rồi!'}
+              ? `Nhìn ra xa thư giãn mắt cùng ${themeConfig.companionName}`
+              : `Đôi mắt của ${titledChildName} đã sáng khỏe trở lại rồi!`}
           </p>
           <p
             id="rest-modal-title"
-            className="text-3xl sm:text-4xl font-extrabold font-mono text-[#4C1D95] tabular-nums mt-1"
+            className="text-3xl sm:text-4xl font-extrabold font-mono text-[#2B1B27] tabular-nums mt-1"
           >
             {restSeconds > 0 ? `${restSeconds} giây` : 'Sẵn sàng!'}
           </p>
@@ -64,7 +66,7 @@ export const RestReminderModal: React.FC<RestReminderModalProps> = ({
             soundEngine.playClick();
             onResumeStudy();
           }}
-          className="w-full min-h-[54px] px-4 py-3 rounded-2xl bg-[#E11D74] hover:bg-[#BE185D] text-white font-bold text-base shadow-sm active:scale-[0.98] transition-all"
+          className={`w-full min-h-[54px] px-4 py-3 rounded-2xl ${themeConfig.primaryBtn} text-white font-bold text-base shadow-sm active:scale-[0.98] transition-all`}
         >
           Nghỉ xong rồi, học tiếp (+20 phút)
         </button>
