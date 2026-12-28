@@ -83,6 +83,7 @@ export const DEFAULT_PROGRESS: ButChiProgress = {
   vietnameseStats: {},
   englishStats: {},
   scienceStats: {},
+  reviewExamHK1Stats: {},
   examHistory: [],
   soundEnabled: true,
   musicEnabled: true,
@@ -175,6 +176,10 @@ export function loadProgress(): ButChiProgress {
       scienceStats:
         parsed.scienceStats && typeof parsed.scienceStats === 'object'
           ? parsed.scienceStats
+          : {},
+      reviewExamHK1Stats:
+        parsed.reviewExamHK1Stats && typeof parsed.reviewExamHK1Stats === 'object'
+          ? parsed.reviewExamHK1Stats
           : {},
       unlockedDinos: Array.isArray(parsed.unlockedDinos) ? parsed.unlockedDinos : [],
       examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : [],
@@ -539,6 +544,49 @@ export function recordExamResult(
 
   saveProgress(next);
   return { next, newlyUnlockedRex, goldStarsAwarded };
+}
+
+export function recordReviewExamHK1Result(
+  prev: ButChiProgress,
+  examId: string,
+  score: number,
+  maxScore: number,
+  extra?: { readScore?: number; writeScore?: number }
+): { next: ButChiProgress; earnedStars: number; goldStarsAwarded: number } {
+  const ratio = maxScore > 0 ? score / maxScore : 0;
+  const earnedStars = ratio >= 0.85 ? 3 : ratio >= 0.6 ? 2 : 1;
+  const goldStarsAwarded = ratio >= 0.9 ? 8 : ratio >= 0.7 ? 5 : 3;
+
+  const existing = prev.reviewExamHK1Stats?.[examId];
+  const nextStat = {
+    bestScore: Math.max(existing?.bestScore ?? 0, score),
+    maxScore,
+    bestReadScore:
+      extra?.readScore !== undefined
+        ? Math.max(existing?.bestReadScore ?? 0, extra.readScore)
+        : existing?.bestReadScore,
+    bestWriteScore:
+      extra?.writeScore !== undefined
+        ? Math.max(existing?.bestWriteScore ?? 0, extra.writeScore)
+        : existing?.bestWriteScore,
+    attempts: (existing?.attempts ?? 0) + 1,
+    lastCompletedISO: new Date().toISOString(),
+  };
+
+  const next = recordStudyDayActivity({
+    ...prev,
+    totalStars: prev.totalStars + goldStarsAwarded,
+    goldStars: prev.goldStars + goldStarsAwarded,
+    totalCorrect: prev.totalCorrect + Math.round(score),
+    totalAnswered: prev.totalAnswered + Math.round(maxScore),
+    reviewExamHK1Stats: {
+      ...(prev.reviewExamHK1Stats ?? {}),
+      [examId]: nextStat,
+    },
+  });
+
+  saveProgress(next);
+  return { next, earnedStars, goldStarsAwarded };
 }
 
 /** TAB 1: Open 1 Gacha Surprise Box for 5 Gold Stars */

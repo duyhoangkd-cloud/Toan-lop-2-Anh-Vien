@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   BarChart3,
+  ClipboardCheck,
   Crown,
   Gift,
   Home,
@@ -39,6 +40,7 @@ import {
   recordMathHK2Result,
   recordMistakeReviewResult,
   recordPracticeResult,
+  recordReviewExamHK1Result,
   recordScienceResult,
   recordVietnameseResult,
   redeemParentVoucher,
@@ -81,6 +83,13 @@ import {
   TrialCountdownBadge,
   TrialLockSystem,
 } from './components/TrialLicenseOverlay';
+import {
+  ReviewHK1MathExam,
+  ReviewHK1VietnameseExam,
+} from './data/reviewExamHK1';
+import { ReviewExamHK1Hub } from './components/ReviewExamHK1Hub';
+import { ReviewExamHK1VnSession } from './components/ReviewExamHK1VnSession';
+import { ReviewExamHK1MathSession } from './components/ReviewExamHK1MathSession';
 
 interface ActivePractice {
   planet?: PlanetConfig;
@@ -135,6 +144,12 @@ function AppShell() {
   const [activeVietnameseUnit, setActiveVietnameseUnit] = useState<VietnameseUnit | null>(null);
   const [activeEnglishUnit, setActiveEnglishUnit] = useState<EnglishUnit | null>(null);
   const [activeScienceLesson, setActiveScienceLesson] = useState<ScienceLesson | null>(null);
+  const [activeReviewVnExam, setActiveReviewVnExam] = useState<ReviewHK1VietnameseExam | null>(
+    null
+  );
+  const [activeReviewMathExam, setActiveReviewMathExam] = useState<ReviewHK1MathExam | null>(
+    null
+  );
   const [audioMenuOpen, setAudioMenuOpen] = useState<boolean>(false);
   const audioMenuRef = useRef<HTMLDivElement | null>(null);
 
@@ -251,6 +266,8 @@ function AppShell() {
     setActiveVietnameseUnit(null);
     setActiveEnglishUnit(null);
     setActiveScienceLesson(null);
+    setActiveReviewVnExam(null);
+    setActiveReviewMathExam(null);
     setIsMathExamRunning(false);
     setSelectedSubject(null);
     setSelectedSubjectTab(null);
@@ -407,6 +424,49 @@ function AppShell() {
     return { earnedStars, goldStarsAwarded };
   };
 
+  const handleStartReviewVnExam = (exam: ReviewHK1VietnameseExam) => {
+    setActivePractice(null);
+    setActiveMathHK2(null);
+    setActiveVietnameseUnit(null);
+    setActiveEnglishUnit(null);
+    setActiveScienceLesson(null);
+    setActiveReviewMathExam(null);
+    setIsMathExamRunning(false);
+    setActiveTab('review-hk1');
+    setActiveReviewVnExam(exam);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleStartReviewMathExam = (exam: ReviewHK1MathExam) => {
+    setActivePractice(null);
+    setActiveMathHK2(null);
+    setActiveVietnameseUnit(null);
+    setActiveEnglishUnit(null);
+    setActiveScienceLesson(null);
+    setActiveReviewVnExam(null);
+    setIsMathExamRunning(false);
+    setActiveTab('review-hk1');
+    setActiveReviewMathExam(exam);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleCompleteReviewExamHK1 = (
+    examId: string,
+    score: number,
+    maxScore: number,
+    extra?: { readScore?: number; writeScore?: number }
+  ) => {
+    const { next, earnedStars, goldStarsAwarded } = recordReviewExamHK1Result(
+      progress,
+      examId,
+      score,
+      maxScore,
+      extra
+    );
+    setProgress(next);
+    return { earnedStars, goldStarsAwarded };
+  };
+
   const handleStartMistakeReview = (
     title: string,
     targets: { planetId: PlanetId; topicTag: string }[]
@@ -540,6 +600,7 @@ function AppShell() {
     icon: React.ComponentType<{ className?: string }>;
   }[] = [
     { id: 'map', label: 'Trang chủ', icon: Home },
+    { id: 'review-hk1', label: 'ÔN TẬP THI HK1', icon: ClipboardCheck },
     { id: 'dinos', label: 'Kho quà', icon: Gift },
     { id: 'progress', label: 'Tiến độ', icon: BarChart3 },
   ];
@@ -550,6 +611,8 @@ function AppShell() {
     !activeVietnameseUnit &&
     !activeEnglishUnit &&
     !activeScienceLesson &&
+    !activeReviewVnExam &&
+    !activeReviewMathExam &&
     !isMathExamRunning;
 
   const BrandIcon =
@@ -564,7 +627,7 @@ function AppShell() {
         <header
           className={`sticky top-0 z-30 h-14 md:h-16 ${themeConfig.headerBg} backdrop-blur-md border-b ${themeConfig.headerBorder} transition-colors`}
         >
-          <div className="max-w-6xl mx-auto h-full px-2.5 sm:px-6 flex items-center justify-between gap-1.5 sm:gap-3 md:gap-8">
+          <div className="max-w-6xl mx-auto h-full px-2.5 sm:px-6 flex items-center justify-between gap-1.5 sm:gap-3 md:gap-6">
             {/* Zone 1: Single-line Theme-Synced Brand Wordmark */}
             <button
               type="button"
@@ -585,7 +648,7 @@ function AppShell() {
 
             {/* Zone 2: Desktop Single-Line Navigation Links */}
             <nav
-              className="hidden md:flex items-center gap-6 text-sm font-bold text-[#6E4E66] shrink-0"
+              className="hidden md:flex items-center gap-3.5 lg:gap-6 text-sm font-bold text-[#6E4E66] shrink-0"
               aria-label="Điều hướng chính"
             >
               {navItems.map((item) => {
@@ -595,18 +658,24 @@ function AppShell() {
                   !activeVietnameseUnit &&
                   !activeEnglishUnit &&
                   !activeScienceLesson &&
+                  !activeReviewVnExam &&
+                  !activeReviewMathExam &&
                   activeTab === item.id;
+                const isReviewHighlight = item.id === 'review-hk1';
                 return (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => handleNavChange(item.id)}
-                    className={`py-1 whitespace-nowrap shrink-0 transition-colors border-b-2 ${
+                    className={`py-1 whitespace-nowrap shrink-0 transition-colors border-b-2 inline-flex items-center gap-1.5 ${
                       isActive
                         ? `${themeConfig.activeNavText} ${themeConfig.activeNavBorder}`
+                        : isReviewHighlight
+                        ? 'border-transparent text-rose-600 hover:text-rose-700 font-extrabold'
                         : 'border-transparent hover:text-[#3B2335]'
                     }`}
                   >
+                    {isReviewHighlight && <ClipboardCheck className="w-4 h-4 shrink-0" />}
                     {item.label}
                   </button>
                 );
@@ -761,7 +830,29 @@ function AppShell() {
 
         {/* MAIN CONTENT */}
         <main className={`flex-1 ${showMobileBottomNav ? 'pb-20 md:pb-10' : 'pb-10'}`}>
-          {activeScienceLesson ? (
+          {activeReviewVnExam ? (
+            <ReviewExamHK1VnSession
+              key={activeReviewVnExam.id}
+              exam={activeReviewVnExam}
+              onExit={() => {
+                setActiveReviewVnExam(null);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onCompleteExam={handleCompleteReviewExamHK1}
+            />
+          ) : activeReviewMathExam ? (
+            <ReviewExamHK1MathSession
+              key={activeReviewMathExam.id}
+              exam={activeReviewMathExam}
+              onExit={() => {
+                setActiveReviewMathExam(null);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onCompleteExam={(examId, score, maxScore) =>
+                handleCompleteReviewExamHK1(examId, score, maxScore)
+              }
+            />
+          ) : activeScienceLesson ? (
             <ScienceSession
               key={activeScienceLesson.id}
               lesson={activeScienceLesson}
@@ -856,6 +947,12 @@ function AppShell() {
                 }}
               />
             )
+          ) : activeTab === 'review-hk1' ? (
+            <ReviewExamHK1Hub
+              progress={progress}
+              onStartVnExam={handleStartReviewVnExam}
+              onStartMathExam={handleStartReviewMathExam}
+            />
           ) : activeTab === 'dinos' ? (
             <DinoCollectionView
               progress={progress}
@@ -884,7 +981,7 @@ function AppShell() {
             className={`md:hidden fixed bottom-0 left-0 right-0 z-40 ${themeConfig.headerBg} backdrop-blur-md border-t ${themeConfig.headerBorder} pb-safe transition-colors`}
             aria-label="Thanh điều hướng di động"
           >
-            <div className="grid grid-cols-3 h-16 items-center">
+            <div className="grid grid-cols-4 h-16 items-center">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeTab === item.id;
@@ -893,12 +990,12 @@ function AppShell() {
                     key={item.id}
                     type="button"
                     onClick={() => handleNavChange(item.id)}
-                    className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 transition-colors ${
+                    className={`min-h-[48px] px-1 flex flex-col items-center justify-center gap-0.5 transition-colors ${
                       isActive ? themeConfig.accentText : 'text-[#6E4E66]'
                     }`}
                   >
                     <Icon className={`w-5 h-5 ${isActive ? 'stroke-[2.5]' : 'stroke-2'}`} />
-                    <span className="text-[11px] font-bold tracking-tight whitespace-nowrap">
+                    <span className="text-[10px] sm:text-[11px] font-bold tracking-tight whitespace-nowrap truncate max-w-full">
                       {item.label}
                     </span>
                   </button>

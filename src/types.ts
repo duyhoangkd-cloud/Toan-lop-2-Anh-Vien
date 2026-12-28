@@ -14,7 +14,7 @@ export type PlanetId =
 
 export type RobotMood = 'happy' | 'celebrate' | 'thinking' | 'sleepy' | 'exam';
 
-export type NavTab = 'map' | 'dinos' | 'progress';
+export type NavTab = 'map' | 'review-hk1' | 'dinos' | 'progress';
 
 export type SubjectSubTab =
   | 'term-1'
@@ -531,9 +531,19 @@ export interface ButChiProgress {
   vietnameseStats: Record<string, VietnameseUnitStats>;
   englishStats: Record<string, EnglishUnitStats>;
   scienceStats: Record<string, ScienceLessonStats>;
+  reviewExamHK1Stats?: Record<string, ReviewExamHK1Stat>;
   examHistory: ExamHistoryItem[];
   soundEnabled: boolean;
   musicEnabled: boolean;
+}
+
+export interface ReviewExamHK1Stat {
+  bestScore: number;
+  maxScore: number;
+  bestReadScore?: number;
+  bestWriteScore?: number;
+  attempts: number;
+  lastCompletedISO: string;
 }
 
 export type VietnameseQuestionType =
