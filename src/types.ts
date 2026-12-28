@@ -527,6 +527,7 @@ export interface ButChiProgress {
   equippedTitleId: TitleBadgeId | null;
   mistakeLog: Record<string, MistakeTopicRecord>;
   planetStats: Record<string, PlanetStats>;
+  mathHK2Stats: Record<string, MathHK2SetStats>;
   vietnameseStats: Record<string, VietnameseUnitStats>;
   englishStats: Record<string, EnglishUnitStats>;
   examHistory: ExamHistoryItem[];
@@ -899,6 +900,210 @@ export interface EnglishUnitStats {
   stars: number; // 0..3
   sessionsCompleted: number;
 }
+
+export type MathHK2QuestionType =
+  | 'mcq'
+  | 'input'
+  | 'compare'
+  | 'truefalse'
+  | 'match'
+  | 'order'
+  | 'word-voice';
+
+export type MathHK2SolidKind = 'cylinder' | 'sphere' | 'cube' | 'cuboid';
+
+export type MathHK2VisualSpec =
+  | {
+      kind: 'array-groups';
+      groups: number;
+      perGroup: number;
+      itemKind: 'dot' | 'apple' | 'flower' | 'star' | 'nut' | 'crab' | 'bamboo';
+      caption?: string;
+    }
+  | {
+      kind: 'solids-gallery';
+      items: {
+        solid: MathHK2SolidKind;
+        label: string;
+        subLabel?: string;
+      }[];
+      caption?: string;
+    }
+  | {
+      kind: 'solid-pattern';
+      mode: 'sequence' | 'can-tower';
+      sequence?: MathHK2SolidKind[];
+      caption?: string;
+    }
+  | {
+      kind: 'base10-blocks';
+      hundreds: number;
+      tens: number;
+      ones: number;
+      caption?: string;
+    }
+  | {
+      kind: 'number-line';
+      values: (number | null)[];
+      highlightIndex?: number;
+      caption?: string;
+    }
+  | {
+      kind: 'ruler-dm';
+      unit: 'cm' | 'dm';
+      maxTick: number;
+      objectFrom: number;
+      objectTo: number;
+      objectLabel: string;
+    }
+  | {
+      kind: 'vietnam-money';
+      notes: (100 | 200 | 500 | 1000)[];
+      caption?: string;
+    }
+  | {
+      kind: 'polyline';
+      labels: string[];
+      lengths: number[];
+      unit: 'cm' | 'dm' | 'm' | 'km';
+      caption?: string;
+    }
+  | {
+      kind: 'geometry-figure';
+      variant:
+        | 'six-segments'
+        | 'football-curves'
+        | 'quadrilaterals'
+        | 'collinear-3'
+        | 'snail-paths';
+      caption?: string;
+    }
+  | {
+      kind: 'balance-scale';
+      leftItems: string[];
+      rightItems: string[];
+      caption?: string;
+    }
+  | {
+      kind: 'water-cans';
+      cans: { label: string; liters: number; color: string }[];
+      caption?: string;
+    }
+  | {
+      kind: 'clock-analog';
+      hour: number;
+      minute: number;
+      periodLabel?: string;
+    }
+  | {
+      kind: 'clock-compare';
+      clocks: { label: string; hour: number; minute: number }[];
+      targetLabel?: string;
+    }
+  | {
+      kind: 'pictograph';
+      title: string;
+      legend?: string;
+      rows: {
+        label: string;
+        icon:
+          | 'circle'
+          | 'square'
+          | 'triangle'
+          | 'rect'
+          | 'flower'
+          | 'car'
+          | 'toy'
+          | 'bundle10'
+          | 'chicken'
+          | 'bag10-dot1';
+        count: number;
+        /** Used when icon === 'bag10-dot1': tens = bags of 10, ones = single dots */
+        bagsOfTen?: number;
+        singleDots?: number;
+        color: string;
+      }[];
+    }
+  | {
+      kind: 'probability-box';
+      mode: 'boxes' | 'die';
+      boxes?: {
+        label: string;
+        balls: ('blue' | 'red' | 'yellow')[];
+      }[];
+      caption?: string;
+    }
+  | {
+      kind: 'arrow-chain';
+      start: number;
+      steps: { op: '+' | '-' | '×' | ':'; val: number; hideResult?: boolean }[];
+    }
+  | {
+      kind: 'data-table';
+      title: string;
+      headers: string[];
+      rows: string[][];
+    };
+
+export interface MathHK2MatchPair {
+  id: string;
+  left: string;
+  right: string;
+}
+
+export interface MathHK2Question {
+  id: string;
+  level: 'Cơ bản' | 'Vận dụng';
+  topicTag: string;
+  type: MathHK2QuestionType;
+  prompt: string;
+  visual?: MathHK2VisualSpec;
+  /** For mcq: 4 choices; compare: ['<','=','>']; truefalse: ['Đ','S'] */
+  options?: string[];
+  compareLeft?: string;
+  compareRight?: string;
+  /** Canonical answer string for mcq/input/compare/truefalse */
+  answer?: string;
+  /** Additional accepted strings for input (e.g. '1000' and '1 000') */
+  acceptedAnswers?: string[];
+  inputUnit?: string;
+  inputPlaceholder?: string;
+  /** For match */
+  matchPairs?: MathHK2MatchPair[];
+  /** For order: given shuffled items + canonical ordered sequence */
+  orderItems?: string[];
+  correctOrder?: string[];
+  orderDirectionLabel?: string;
+  /** For word-voice: sample solution & key result number/text */
+  sampleSolution?: string;
+  keyResult?: string;
+  hint: string;
+  explanation: string;
+}
+
+export interface MathHK2Castle {
+  id: string;
+  category: 'term-2' | 'review-2';
+  chapterNumber: number;
+  chapterTitle: string;
+  order: number;
+  badge: string;
+  title: string;
+  subtitle: string;
+  skills: string[];
+  symbol: string;
+  sourceLessons: string;
+  flashcards: Flashcard[];
+  questions: MathHK2Question[];
+}
+
+export interface MathHK2SetStats {
+  bestCorrect: number;
+  totalQuestions: number;
+  stars: number; // 0..3
+  sessionsCompleted: number;
+}
+
 
 
 

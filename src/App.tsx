@@ -17,6 +17,7 @@ import {
   CastleRoomItemId,
   EnglishUnit,
   ExamHistoryItem,
+  MathHK2Castle,
   NavTab,
   ParentVoucherItem,
   PlanetConfig,
@@ -34,6 +35,7 @@ import {
   openGachaBoxReward,
   recordEnglishResult,
   recordExamResult,
+  recordMathHK2Result,
   recordMistakeReviewResult,
   recordPracticeResult,
   recordVietnameseResult,
@@ -62,6 +64,7 @@ import { HomeSubjectsView } from './components/HomeSubjectsView';
 import { SubjectDetailView } from './components/SubjectDetailView';
 import { SubjectId } from './data/subjects';
 import { MistakeReviewConfig, PracticeSession } from './components/PracticeSession';
+import { MathHK2Session } from './components/MathHK2Session';
 import { VietnameseSession } from './components/VietnameseSession';
 import { EnglishSession } from './components/EnglishSession';
 import { DinoCollectionView } from './components/DinoCollectionView';
@@ -122,6 +125,10 @@ function AppShell() {
   const [selectedSubjectTab, setSelectedSubjectTab] = useState<SubjectSubTab | null>(null);
   const [isMathExamRunning, setIsMathExamRunning] = useState<boolean>(false);
   const [activePractice, setActivePractice] = useState<ActivePractice | null>(null);
+  const [activeMathHK2, setActiveMathHK2] = useState<{
+    castle: MathHK2Castle;
+    openFlashcards: boolean;
+  } | null>(null);
   const [activeVietnameseUnit, setActiveVietnameseUnit] = useState<VietnameseUnit | null>(null);
   const [activeEnglishUnit, setActiveEnglishUnit] = useState<EnglishUnit | null>(null);
   const [audioMenuOpen, setAudioMenuOpen] = useState<boolean>(false);
@@ -236,6 +243,7 @@ function AppShell() {
   const handleNavChange = (tab: NavTab) => {
     soundEngine.playClick();
     setActivePractice(null);
+    setActiveMathHK2(null);
     setActiveVietnameseUnit(null);
     setActiveEnglishUnit(null);
     setIsMathExamRunning(false);
@@ -255,6 +263,7 @@ function AppShell() {
   const handleOpenMathExam = () => {
     soundEngine.playClick();
     setActivePractice(null);
+    setActiveMathHK2(null);
     setActiveVietnameseUnit(null);
     setActiveEnglishUnit(null);
     setIsMathExamRunning(false);
@@ -265,6 +274,7 @@ function AppShell() {
   };
 
   const handleStartPlanet = (planet: PlanetConfig, openFlashcards: boolean) => {
+    setActiveMathHK2(null);
     setActiveVietnameseUnit(null);
     setActiveEnglishUnit(null);
     setIsMathExamRunning(false);
@@ -275,8 +285,39 @@ function AppShell() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleStartMathHK2Castle = (
+    castle: MathHK2Castle,
+    openFlashcards: boolean
+  ) => {
+    setActivePractice(null);
+    setActiveVietnameseUnit(null);
+    setActiveEnglishUnit(null);
+    setIsMathExamRunning(false);
+    setActiveTab('map');
+    setSelectedSubject('math');
+    setSelectedSubjectTab(castle.category);
+    setActiveMathHK2({ castle, openFlashcards });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleMathHK2Complete = (
+    castleId: string,
+    correctCount: number,
+    totalCount: number
+  ) => {
+    const { next, earnedStars, goldStarsAwarded } = recordMathHK2Result(
+      progress,
+      castleId,
+      correctCount,
+      totalCount
+    );
+    setProgress(next);
+    return { earnedStars, goldStarsAwarded };
+  };
+
   const handleStartVietnameseUnit = (unit: VietnameseUnit) => {
     setActivePractice(null);
+    setActiveMathHK2(null);
     setActiveEnglishUnit(null);
     setIsMathExamRunning(false);
     setActiveTab('map');
@@ -303,6 +344,7 @@ function AppShell() {
 
   const handleStartEnglishUnit = (unit: EnglishUnit) => {
     setActivePractice(null);
+    setActiveMathHK2(null);
     setActiveVietnameseUnit(null);
     setIsMathExamRunning(false);
     setActiveTab('map');
@@ -464,7 +506,11 @@ function AppShell() {
   ];
 
   const showMobileBottomNav =
-    !activePractice && !activeVietnameseUnit && !activeEnglishUnit && !isMathExamRunning;
+    !activePractice &&
+    !activeMathHK2 &&
+    !activeVietnameseUnit &&
+    !activeEnglishUnit &&
+    !isMathExamRunning;
 
   const BrandIcon =
     profile.theme === 'boy' ? Rocket : profile.theme === 'forest' ? Leaf : Crown;
@@ -504,7 +550,11 @@ function AppShell() {
             >
               {navItems.map((item) => {
                 const isActive =
-                  !activePractice && !activeVietnameseUnit && !activeEnglishUnit && activeTab === item.id;
+                  !activePractice &&
+                  !activeMathHK2 &&
+                  !activeVietnameseUnit &&
+                  !activeEnglishUnit &&
+                  activeTab === item.id;
                 return (
                   <button
                     key={item.id}
@@ -680,6 +730,17 @@ function AppShell() {
               }}
               onCompleteUnit={handleEnglishComplete}
             />
+          ) : activeMathHK2 ? (
+            <MathHK2Session
+              key={`${activeMathHK2.castle.id}-${activeMathHK2.openFlashcards ? 'fc' : 'q'}`}
+              castle={activeMathHK2.castle}
+              initialShowFlashcards={activeMathHK2.openFlashcards}
+              onExit={() => {
+                setActiveMathHK2(null);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onCompleteCastle={handleMathHK2Complete}
+            />
           ) : activeVietnameseUnit ? (
             <VietnameseSession
               key={activeVietnameseUnit.id}
@@ -729,6 +790,7 @@ function AppShell() {
                 }}
                 progress={progress}
                 onStartPlanet={handleStartPlanet}
+                onStartMathHK2Castle={handleStartMathHK2Castle}
                 onStartVietnameseUnit={handleStartVietnameseUnit}
                 onStartEnglishUnit={handleStartEnglishUnit}
                 onFinishExam={handleExamFinish}

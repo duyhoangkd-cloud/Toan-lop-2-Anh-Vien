@@ -11,7 +11,8 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { ButChiProgress } from '../types';
-import { HERO_BANNER_IMAGE, TERM_1_PLANETS, TERM_2_PLANETS } from '../data/curriculum';
+import { HERO_BANNER_IMAGE } from '../data/curriculum';
+import { computeCombinedMathProgress } from '../data/mathHK2';
 import { computeVietnamesePercent } from '../data/vietnamese';
 import { computeEnglishPercent } from '../data/english';
 import { SUBJECT_LIST, SubjectId } from '../data/subjects';
@@ -37,17 +38,6 @@ const SUBJECT_ICONS: Record<SubjectId, React.ComponentType<{ className?: string 
   advanced: Sparkles,
 };
 
-function computeMathPercent(progress: ButChiProgress): number {
-  const allMathPlanets = [...TERM_1_PLANETS, ...TERM_2_PLANETS];
-  const maxStars = allMathPlanets.length * 3;
-  if (maxStars === 0) return 0;
-  const earned = allMathPlanets.reduce(
-    (acc, p) => acc + Math.min(3, progress.planetStats[p.id]?.stars ?? 0),
-    0
-  );
-  return Math.min(100, Math.round((earned / maxStars) * 100));
-}
-
 export const HomeSubjectsView: React.FC<HomeSubjectsViewProps> = ({
   progress,
   onSelectSubject,
@@ -56,16 +46,12 @@ export const HomeSubjectsView: React.FC<HomeSubjectsViewProps> = ({
   onOpenSettings,
 }) => {
   const { profile, childName, titledChildName, themeConfig } = usePersonalization();
-  const mathPercent = computeMathPercent(progress);
+  const mathProgress = computeCombinedMathProgress(progress);
+  const mathPercent = mathProgress.percent;
   const vietnamesePercent = computeVietnamesePercent(progress);
   const englishPercent = computeEnglishPercent(progress);
-  const completedTerm1 = TERM_1_PLANETS.filter(
-    (p) => (progress.planetStats[p.id]?.stars ?? 0) >= 1
-  ).length;
-  const completedTerm2 = TERM_2_PLANETS.filter(
-    (p) => (progress.planetStats[p.id]?.stars ?? 0) >= 1
-  ).length;
-  const totalCompletedCastles = completedTerm1 + completedTerm2;
+  const totalCompletedCastles = mathProgress.completedCastles;
+  const totalMathCastles = mathProgress.totalCastles;
 
   const equippedTitle = progress.equippedTitleId
     ? getThemedTitleBadges(profile.theme).find((b) => b.id === progress.equippedTitleId)
@@ -159,7 +145,7 @@ export const HomeSubjectsView: React.FC<HomeSubjectsViewProps> = ({
           <div className="flex items-center justify-between sm:justify-start gap-3 text-sm font-bold text-[#4A2F43]">
             <span>Tiến độ tổng môn Toán</span>
             <span className="text-[#EA580C] font-extrabold tabular-nums">
-              {mathPercent}% · {totalCompletedCastles}/10 lâu đài
+              {mathPercent}% · {totalCompletedCastles}/{totalMathCastles} lâu đài
             </span>
           </div>
           <div className={`w-full sm:w-56 h-3 rounded-full ${themeConfig.softBg} overflow-hidden`}>

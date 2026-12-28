@@ -21,12 +21,17 @@ import {
   ButChiProgress,
   EnglishUnit,
   ExamHistoryItem,
+  MathHK2Castle,
   PlanetConfig,
   PlanetId,
   SubjectSubTab,
   VietnameseUnit,
 } from '../types';
-import { TERM_1_PLANETS, TERM_2_PLANETS } from '../data/curriculum';
+import { TERM_1_PLANETS } from '../data/curriculum';
+import {
+  getMathHK2CastlesByCategory,
+  groupMathHK2CastlesByChapter,
+} from '../data/mathHK2';
 import { getVietnameseUnitsByTerm } from '../data/vietnamese';
 import { getEnglishUnitsByCategory } from '../data/english';
 import { getSubjectById, SubjectId, SubjectUnitPreview } from '../data/subjects';
@@ -43,6 +48,7 @@ interface SubjectDetailViewProps {
   onBack: () => void;
   progress: ButChiProgress;
   onStartPlanet: (planet: PlanetConfig, openFlashcards: boolean) => void;
+  onStartMathHK2Castle: (castle: MathHK2Castle, openFlashcards: boolean) => void;
   onStartVietnameseUnit: (unit: VietnameseUnit) => void;
   onStartEnglishUnit: (unit: EnglishUnit) => void;
   onFinishExam: (
@@ -99,6 +105,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
   onBack,
   progress,
   onStartPlanet,
+  onStartMathHK2Castle,
   onStartVietnameseUnit,
   onStartEnglishUnit,
   onFinishExam,
@@ -128,9 +135,21 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
 
   const isTerm1 = activeTab === 'term-1';
   const isTerm2 = activeTab === 'term-2';
-  const mathPlanets = isTerm1 ? TERM_1_PLANETS : isTerm2 ? TERM_2_PLANETS : [];
+  const mathPlanets = isTerm1 ? TERM_1_PLANETS : [];
   const completedMathInTerm = mathPlanets.filter(
     (p) => (progress.planetStats[p.id]?.stars ?? 0) >= 1
+  ).length;
+
+  const isMathHK2Active =
+    subjectId === 'math' && (activeTab === 'term-2' || activeTab === 'review-2');
+  const mathHK2Castles = isMathHK2Active
+    ? getMathHK2CastlesByCategory(activeTab)
+    : [];
+  const mathHK2Groups = isMathHK2Active
+    ? groupMathHK2CastlesByChapter(mathHK2Castles)
+    : [];
+  const completedMathHK2 = mathHK2Castles.filter(
+    (c) => (progress.mathHK2Stats?.[c.id]?.stars ?? 0) >= 1
   ).length;
 
   const vnUnits = isTerm1
@@ -185,9 +204,15 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
           Quay lại
         </button>
 
-        {subjectId === 'math' && (isTerm1 || isTerm2) && (
+        {subjectId === 'math' && isTerm1 && (
           <div className="text-sm font-bold text-[#6E4E66] tabular-nums">
-            {isTerm1 ? 'Học kì 1' : 'Học kì 2'}: {completedMathInTerm}/{mathPlanets.length} lâu đài · {progress.totalStars} sao
+            Học kì 1: {completedMathInTerm}/{mathPlanets.length} lâu đài · {progress.totalStars} sao
+          </div>
+        )}
+
+        {isMathHK2Active && (
+          <div className="text-sm font-bold text-[#C2410C] tabular-nums">
+            {activeTabMeta?.label}: {completedMathHK2}/{mathHK2Castles.length} lâu đài · {progress.goldStars} sao vàng
           </div>
         )}
 
@@ -296,8 +321,8 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
             </p>
           </div>
         </div>
-      ) : subjectId === 'math' && (isTerm1 || isTerm2) ? (
-        /* MATH: HỌC KÌ 1 & HỌC KÌ 2 — Existing Knowledge Castles */
+      ) : subjectId === 'math' && isTerm1 ? (
+        /* MATH: HỌC KÌ 1 — Existing Knowledge Castles (100% preserved) */
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-1 animate-pop">
           {mathPlanets.map((planet) => {
             const stat = progress.planetStats[planet.id];
@@ -398,6 +423,144 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
                   </button>
                 </div>
               </article>
+            );
+          })}
+        </div>
+      ) : isMathHK2Active ? (
+        /* MATH: HỌC KÌ 2 (Chủ đề 8–13) & ÔN TẬP HK2 (Chủ đề 14) — Full SGK Toán 2 Tập 2 Castles */
+        <div className="space-y-7 pt-1 animate-pop">
+          {mathHK2Groups.map((group) => {
+            const groupDone = group.castles.filter(
+              (c) => (progress.mathHK2Stats?.[c.id]?.stars ?? 0) >= 1
+            ).length;
+            const isReviewMode = activeTab === 'review-2';
+
+            return (
+              <section key={group.chapterNumber} className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      className={`px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold text-white ${
+                        isReviewMode
+                          ? 'bg-gradient-to-r from-[#EA580C] to-[#D97706]'
+                          : 'bg-gradient-to-r from-[#F97316] to-[#F59E0B]'
+                      }`}
+                    >
+                      Chủ đề {group.chapterNumber}
+                    </span>
+                    <h2 className="font-display text-lg sm:text-xl font-extrabold text-[#2B1B27]">
+                      {group.chapterTitle.replace(/^Chủ đề \d+:\s*/, '')}
+                    </h2>
+                  </div>
+                  <span className="text-xs sm:text-sm font-extrabold text-[#C2410C] tabular-nums">
+                    Hoàn thành {groupDone}/{group.castles.length} bộ bài
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  {group.castles.map((castle) => {
+                    const stat = progress.mathHK2Stats?.[castle.id];
+                    const stars = stat?.stars ?? 0;
+                    const bestCorrect = stat?.bestCorrect ?? 0;
+                    const totalQ = castle.questions.length;
+                    const pct = totalQ > 0 ? Math.round((bestCorrect / totalQ) * 100) : 0;
+
+                    return (
+                      <article
+                        key={castle.id}
+                        className={`relative bg-white/95 border-2 ${
+                          isReviewMode
+                            ? 'border-[#FED7AA] hover:border-[#EA580C]'
+                            : 'border-[#FDE68A] hover:border-[#F97316]'
+                        } rounded-[26px] p-5 sm:p-6 shadow-[0_8px_24px_rgba(249,115,22,0.1)] flex flex-col justify-between gap-4 transition-all`}
+                      >
+                        {profile.theme === 'girl' && (
+                          <PinkRibbonBow className="w-9 h-8 absolute -top-3 -right-2" />
+                        )}
+
+                        <div className="space-y-3">
+                          <div className="flex items-center gap-3.5 pr-4">
+                            <div
+                              className={`w-14 h-14 shrink-0 rounded-full border-2 flex items-center justify-center font-extrabold shadow-inner ${
+                                castle.symbol.length > 3
+                                  ? 'text-xs'
+                                  : castle.symbol.length > 2
+                                  ? 'text-sm'
+                                  : 'text-xl'
+                              } ${
+                                isReviewMode
+                                  ? 'bg-[#FFF7ED] border-[#FDBA74] text-[#C2410C]'
+                                  : 'bg-[#FEF3C7] border-[#FCD34D] text-[#B45309]'
+                              }`}
+                            >
+                              {castle.symbol}
+                            </div>
+
+                            <div className="min-w-0 flex-1 space-y-0.5">
+                              <p className="text-xs sm:text-sm font-bold text-[#C2410C]">
+                                {castle.badge}
+                              </p>
+                              <h3 className="text-[18px] sm:text-[19px] font-extrabold text-[#2B1B27] leading-snug">
+                                {castle.title}
+                              </h3>
+                              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                                <span className="inline-flex items-center gap-1 text-sm font-extrabold text-[#5E4357] tabular-nums">
+                                  <Star className="w-4 h-4 text-[#F59E0B] fill-[#F59E0B]" />
+                                  {stars}/3 sao
+                                </span>
+                                <span className="text-xs sm:text-sm font-bold text-[#EA580C] tabular-nums">
+                                  · {totalQ} câu ({pct}%)
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <p className="text-sm sm:text-[15px] font-semibold text-[#4A2F43] leading-relaxed">
+                            {castle.subtitle}
+                          </p>
+
+                          <div className="space-y-1.5">
+                            <p className="text-xs sm:text-sm font-bold text-[#7C5A70]">
+                              {castle.skills.join(' · ')}
+                            </p>
+                            <div className="w-full h-2 rounded-full bg-orange-100 overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-gradient-to-r from-[#F59E0B] to-[#EA580C] transition-all duration-300"
+                                style={{ width: `${pct}%` }}
+                              />
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2.5 pt-2.5 border-t border-orange-100">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              soundEngine.playClick();
+                              onStartMathHK2Castle(castle, true);
+                            }}
+                            className="min-h-[46px] px-3 py-2 rounded-xl bg-[#FFF3C4] hover:bg-[#FDE68A] border border-[#F5CBA7] text-[#9A3412] font-extrabold text-sm sm:text-[15px] inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+                          >
+                            <BookOpen className="w-4 h-4 text-[#B45309]" />
+                            Mẹo nhanh
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              soundEngine.playClick();
+                              onStartMathHK2Castle(castle, false);
+                            }}
+                            className="min-h-[46px] px-3 py-2 rounded-xl bg-gradient-to-r from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white font-extrabold text-sm sm:text-[15px] shadow-[0_4px_10px_rgba(234,88,12,0.28)] inline-flex items-center justify-center gap-1.5 transition-all whitespace-nowrap"
+                          >
+                            <Play className="w-4 h-4 fill-white" />
+                            {stat && stat.sessionsCompleted > 0 ? 'Làm lại' : 'Luyện tập'}
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </section>
             );
           })}
         </div>

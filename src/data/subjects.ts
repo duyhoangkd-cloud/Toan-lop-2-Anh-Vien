@@ -31,7 +31,7 @@ export const SUBJECT_LIST: SubjectConfig[] = [
     id: 'math',
     name: 'Toán',
     fullTitle: 'Toán Lớp 2 · Kết nối tri thức',
-    tagline: '10 lâu đài kiến thức · Đề thi HK1',
+    tagline: '30 lâu đài HK1–HK2 & Ôn tập · Đề thi HK1',
     hasRealContent: true,
     gradientClass: 'from-[#F59E0B] via-[#F97316] to-[#EA580C]',
     borderBottomClass: 'border-b-[5px] border-[#C2410C]',

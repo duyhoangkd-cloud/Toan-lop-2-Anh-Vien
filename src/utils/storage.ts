@@ -79,6 +79,7 @@ export const DEFAULT_PROGRESS: ButChiProgress = {
   equippedTitleId: null,
   mistakeLog: {},
   planetStats: {},
+  mathHK2Stats: {},
   vietnameseStats: {},
   englishStats: {},
   examHistory: [],
@@ -158,6 +159,10 @@ export function loadProgress(): ButChiProgress {
       equippedTitleId: parsed.equippedTitleId ?? null,
       mistakeLog: parsed.mistakeLog ?? {},
       planetStats: parsed.planetStats ?? {},
+      mathHK2Stats:
+        parsed.mathHK2Stats && typeof parsed.mathHK2Stats === 'object'
+          ? parsed.mathHK2Stats
+          : {},
       vietnameseStats:
         parsed.vietnameseStats && typeof parsed.vietnameseStats === 'object'
           ? parsed.vietnameseStats
@@ -346,6 +351,48 @@ export function recordEnglishResult(
       ...(prev.englishStats ?? {}),
       [unitId]: {
         completedQuestions: Math.max(existing.completedQuestions, completedQuestions),
+        totalQuestions,
+        stars: Math.max(existing.stars, earnedStars),
+        sessionsCompleted: existing.sessionsCompleted + 1,
+      },
+    },
+  });
+
+  saveProgress(next);
+  return { next, earnedStars, goldStarsAwarded };
+}
+
+export function recordMathHK2Result(
+  prev: ButChiProgress,
+  castleId: string,
+  correctCount: number,
+  totalQuestions: number
+): {
+  next: ButChiProgress;
+  earnedStars: number;
+  goldStarsAwarded: number;
+} {
+  const ratio = totalQuestions > 0 ? correctCount / totalQuestions : 0;
+  const earnedStars = ratio >= 0.9 ? 3 : ratio >= 0.65 ? 2 : ratio >= 0.4 ? 1 : 0;
+  const goldStarsAwarded = earnedStars === 3 ? 5 : earnedStars === 2 ? 3 : earnedStars === 1 ? 2 : 1;
+
+  const existing = prev.mathHK2Stats?.[castleId] ?? {
+    bestCorrect: 0,
+    totalQuestions,
+    stars: 0,
+    sessionsCompleted: 0,
+  };
+
+  const next = recordStudyDayActivity({
+    ...prev,
+    totalStars: prev.totalStars + goldStarsAwarded,
+    goldStars: prev.goldStars + goldStarsAwarded,
+    totalCorrect: prev.totalCorrect + correctCount,
+    totalAnswered: prev.totalAnswered + totalQuestions,
+    mathHK2Stats: {
+      ...(prev.mathHK2Stats ?? {}),
+      [castleId]: {
+        bestCorrect: Math.max(existing.bestCorrect, correctCount),
         totalQuestions,
         stars: Math.max(existing.stars, earnedStars),
         sessionsCompleted: existing.sessionsCompleted + 1,
