@@ -24,6 +24,7 @@ import {
   MathHK2Castle,
   PlanetConfig,
   PlanetId,
+  ScienceLesson,
   SubjectSubTab,
   VietnameseUnit,
 } from '../types';
@@ -32,8 +33,12 @@ import {
   getMathHK2CastlesByCategory,
   groupMathHK2CastlesByChapter,
 } from '../data/mathHK2';
-import { getVietnameseUnitsByTerm } from '../data/vietnamese';
+import { getVietnameseUnitsByCategory } from '../data/vietnamese';
 import { getEnglishUnitsByCategory } from '../data/english';
+import {
+  getScienceLessonsByCategory,
+  groupScienceLessonsByTheme,
+} from '../data/science';
 import { getSubjectById, SubjectId, SubjectUnitPreview } from '../data/subjects';
 import { PinkRibbonBow } from './PinkRibbonBow';
 import { CompanionAvatar } from './CompanionAvatar';
@@ -51,6 +56,7 @@ interface SubjectDetailViewProps {
   onStartMathHK2Castle: (castle: MathHK2Castle, openFlashcards: boolean) => void;
   onStartVietnameseUnit: (unit: VietnameseUnit) => void;
   onStartEnglishUnit: (unit: EnglishUnit) => void;
+  onStartScienceLesson: (lesson: ScienceLesson) => void;
   onFinishExam: (
     item: ExamHistoryItem,
     perPlanetDelta: Record<string, { attempted: number; correct: number }>,
@@ -108,6 +114,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
   onStartMathHK2Castle,
   onStartVietnameseUnit,
   onStartEnglishUnit,
+  onStartScienceLesson,
   onFinishExam,
   onStartMistakeReview,
   onExamRunningChange,
@@ -152,10 +159,19 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
     (c) => (progress.mathHK2Stats?.[c.id]?.stars ?? 0) >= 1
   ).length;
 
-  const vnUnits = isTerm1
-    ? getVietnameseUnitsByTerm(1)
-    : isTerm2
-    ? getVietnameseUnitsByTerm(2)
+  const visibleSubTabs =
+    subjectId === 'science'
+      ? SUBJECT_SUB_TABS.filter((t) => t.id !== 'exam-1' && t.id !== 'exam-2')
+      : SUBJECT_SUB_TABS;
+
+  const isVietnameseActiveCategory =
+    subjectId === 'vietnamese' &&
+    (activeTab === 'term-1' ||
+      activeTab === 'term-2' ||
+      activeTab === 'review-1' ||
+      activeTab === 'exam-1');
+  const vnUnits = isVietnameseActiveCategory
+    ? getVietnameseUnitsByCategory(activeTab)
     : [];
   const completedVnInTerm = vnUnits.filter(
     (u) => (progress.vietnameseStats?.[u.id]?.stars ?? 0) >= 1
@@ -172,6 +188,22 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
     : [];
   const completedEnglishInTab = englishUnits.filter(
     (u) => (progress.englishStats?.[u.id]?.stars ?? 0) >= 1
+  ).length;
+
+  const isScienceActiveCategory =
+    subjectId === 'science' &&
+    (activeTab === 'term-1' ||
+      activeTab === 'term-2' ||
+      activeTab === 'review-1' ||
+      activeTab === 'review-2');
+  const scienceLessons = isScienceActiveCategory
+    ? getScienceLessonsByCategory(activeTab)
+    : [];
+  const scienceGroups = isScienceActiveCategory
+    ? groupScienceLessonsByTheme(scienceLessons)
+    : [];
+  const completedScienceInTab = scienceLessons.filter(
+    (l) => (progress.scienceStats?.[l.id]?.stars ?? 0) >= 1
   ).length;
 
   const previewUnits: SubjectUnitPreview[] = isTerm1
@@ -216,15 +248,22 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
           </div>
         )}
 
-        {subjectId === 'vietnamese' && (isTerm1 || isTerm2) && (
+        {isVietnameseActiveCategory && (
           <div className="text-sm font-bold text-[#6E4E66] tabular-nums">
-            {isTerm1 ? 'Học kì 1' : 'Học kì 2'}: {completedVnInTerm}/{vnUnits.length} bộ bài · {progress.goldStars} sao vàng
+            {activeTabMeta?.label}: {completedVnInTerm}/{vnUnits.length}{' '}
+            {activeTab === 'exam-1' ? 'đề thi' : 'bộ bài'} · {progress.goldStars} sao vàng
           </div>
         )}
 
         {isEnglishActiveCategory && (
           <div className="text-sm font-bold text-[#5B21B6] tabular-nums">
             {activeTabMeta?.label}: {completedEnglishInTab}/{englishUnits.length} bài · {progress.goldStars} sao vàng
+          </div>
+        )}
+
+        {isScienceActiveCategory && (
+          <div className="text-sm font-bold text-[#047857] tabular-nums">
+            {activeTabMeta?.label}: {completedScienceInTab}/{scienceLessons.length} bài · {progress.goldStars} sao vàng
           </div>
         )}
       </div>
@@ -256,13 +295,15 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
         </div>
       </section>
 
-      {/* 6 SUBJECT SUB-TABS GRID: 2 cols × 3 rows on Mobile, 3 cols × 2 rows on iPad/Desktop */}
+      {/* SUBJECT SUB-TABS GRID: 4 tabs for Science (no mock exams), 6 tabs for other subjects */}
       <div
         role="tablist"
         aria-label={`Chọn chuyên mục học tập cho môn ${subject.name}`}
-        className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-3.5"
+        className={`grid grid-cols-2 ${
+          visibleSubTabs.length === 4 ? 'sm:grid-cols-4' : 'sm:grid-cols-3'
+        } gap-3 sm:gap-3.5`}
       >
-        {SUBJECT_SUB_TABS.map((tab) => {
+        {visibleSubTabs.map((tab) => {
           const TabIcon = tab.icon;
           const isSelected = activeTab === tab.id;
           return (
@@ -343,7 +384,9 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
                     : 'border-[#F8C8DC] hover:border-[#FF85B3]'
                 } rounded-[26px] p-5 sm:p-6 shadow-[0_8px_24px_rgba(244,114,182,0.11)] flex flex-col justify-between gap-5 transition-all`}
               >
-                <PinkRibbonBow className="w-9 h-8 absolute -top-3 -right-2" />
+                {profile.theme === 'girl' && (
+                  <PinkRibbonBow className="w-9 h-8 absolute -top-3 -right-2" />
+                )}
 
                 <div className="space-y-3.5">
                   <div className="flex items-center gap-3.5 pr-4">
@@ -579,8 +622,8 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
             onPhaseChange={handleExamPhaseChange}
           />
         </div>
-      ) : subjectId === 'vietnamese' && (isTerm1 || isTerm2) ? (
-        /* VIETNAMESE: HỌC KÌ 1 & HỌC KÌ 2 — Existing 14 Verbatim Units */
+      ) : isVietnameseActiveCategory ? (
+        /* VIETNAMESE: HỌC KÌ 1, HỌC KÌ 2, ÔN TẬP HK1 (5 SGK sets) & THI THỬ HK1 (4 timed mock exams) */
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-1 animate-pop">
           {vnUnits.map((unit) => {
             const stat = progress.vietnameseStats?.[unit.id];
@@ -589,26 +632,34 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
             const hasVoiceQuestion = unit.questions.some(
               (q) => q.type === 'open-voice'
             );
-            const isSgk = unit.id.includes('-sgk-');
+            const isExamCard = activeTab === 'exam-1';
+            const isReviewCard = activeTab === 'review-1';
+            const isSgk = unit.id.includes('-sgk-') || isReviewCard;
 
             return (
               <article
                 key={unit.id}
                 className={`relative bg-white/95 border-2 ${
-                  isSgk
+                  isExamCard
+                    ? 'border-[#F9A8D4] hover:border-[#DB2777]'
+                    : isSgk
                     ? 'border-[#F5CBA7] hover:border-[#F59E0B]'
                     : isTerm2
                     ? 'border-[#DDD6FE] hover:border-[#EC4899]'
                     : 'border-[#F8C8DC] hover:border-[#FF85B3]'
                 } rounded-[26px] p-5 sm:p-6 shadow-[0_8px_24px_rgba(244,114,182,0.11)] flex flex-col justify-between gap-5 transition-all`}
               >
-                <PinkRibbonBow className="w-9 h-8 absolute -top-3 -right-2" />
+                {profile.theme === 'girl' && (
+                  <PinkRibbonBow className="w-9 h-8 absolute -top-3 -right-2" />
+                )}
 
                 <div className="space-y-3.5">
                   <div className="flex items-center gap-3.5 pr-4">
                     <div
                       className={`w-14 h-14 shrink-0 rounded-full border-2 flex items-center justify-center text-2xl shadow-inner ${
-                        isSgk
+                        isExamCard
+                          ? 'bg-[#FCE7F3] border-[#F9A8D4]'
+                          : isSgk
                           ? 'bg-[#FFF8DC] border-[#FDE68A]'
                           : isTerm2
                           ? 'bg-[#F5F3FF] border-[#DDD6FE]'
@@ -622,7 +673,9 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
                     <div className="min-w-0 flex-1 space-y-0.5">
                       <p
                         className={`text-sm font-bold ${
-                          isSgk
+                          isExamCard
+                            ? 'text-[#BE185D]'
+                            : isSgk
                             ? 'text-[#B45309]'
                             : isTerm2
                             ? 'text-[#7E22CE]'
@@ -655,8 +708,14 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
                   <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-bold text-[#66465D]">
                     <span className="inline-flex items-center gap-1 text-[#BE185D]">
                       <BookOpen className="w-4 h-4 text-[#FF5C8D]" />
-                      {unit.questions.length} câu hỏi chuẩn đề
+                      {unit.questions.length}{' '}
+                      {isExamCard ? 'phần chuẩn đề thi' : isReviewCard ? 'bài tập SGK' : 'câu hỏi chuẩn đề'}
                     </span>
+                    {isExamCard && unit.examDurationMinutes && (
+                      <span className="inline-flex items-center gap-1 text-[#B45309]">
+                        · <Clock className="w-3.5 h-3.5 text-[#D97706]" /> {unit.examDurationMinutes} phút
+                      </span>
+                    )}
                     {hasVoiceQuestion && (
                       <span className="inline-flex items-center gap-1 text-[#7E22CE]">
                         · <Mic className="w-3.5 h-3.5 text-[#E11D74]" /> Có ghi âm
@@ -672,10 +731,24 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
                       soundEngine.playClick();
                       onStartVietnameseUnit(unit);
                     }}
-                    className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#FF5C8D] to-[#EC4899] hover:from-[#EC407A] hover:to-[#DB2777] text-white font-extrabold text-[15px] shadow-[0_4px_12px_rgba(236,72,153,0.3)] inline-flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
+                    className={`w-full min-h-[48px] px-4 py-2.5 rounded-xl text-white font-extrabold text-[15px] inline-flex items-center justify-center gap-2 transition-all active:scale-[0.98] ${
+                      isExamCard
+                        ? 'bg-gradient-to-r from-[#EC4899] to-[#BE185D] hover:from-[#DB2777] hover:to-[#9D174D] shadow-[0_4px_12px_rgba(190,24,93,0.3)]'
+                        : 'bg-gradient-to-r from-[#FF5C8D] to-[#EC4899] hover:from-[#EC407A] hover:to-[#DB2777] shadow-[0_4px_12px_rgba(236,72,153,0.3)]'
+                    }`}
                   >
                     <Play className="w-4 h-4 fill-white" />
-                    {stat && stat.sessionsCompleted > 0 ? 'Làm lại bộ bài' : 'Vào học ngay'}
+                    {isExamCard
+                      ? stat && stat.sessionsCompleted > 0
+                        ? 'Thi lại đề này'
+                        : 'Bắt đầu thi thử'
+                      : isReviewCard
+                      ? stat && stat.sessionsCompleted > 0
+                        ? 'Ôn lại bộ bài'
+                        : 'Ôn tập ngay'
+                      : stat && stat.sessionsCompleted > 0
+                      ? 'Làm lại bộ bài'
+                      : 'Vào học ngay'}
                   </button>
                 </div>
               </article>
@@ -783,6 +856,137 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
                   </button>
                 </div>
               </article>
+            );
+          })}
+        </div>
+      ) : isScienceActiveCategory ? (
+        /* SCIENCE: HỌC KÌ 1, HỌC KÌ 2, ÔN TẬP HK1, ÔN TẬP HK2 — Full 31 SGK TNXH 2 KNTT Lessons */
+        <div className="space-y-7 pt-1 animate-pop">
+          {scienceGroups.map((group) => {
+            const groupDone = group.lessons.filter(
+              (l) => (progress.scienceStats?.[l.id]?.stars ?? 0) >= 1
+            ).length;
+            const isReviewTab =
+              activeTab === 'review-1' || activeTab === 'review-2';
+
+            return (
+              <section key={group.themeNumber} className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      className={`px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold text-white ${
+                        isReviewTab
+                          ? 'bg-gradient-to-r from-[#0D9488] to-[#059669]'
+                          : 'bg-gradient-to-r from-[#10B981] to-[#059669]'
+                      }`}
+                    >
+                      Chủ đề {group.themeNumber}
+                    </span>
+                    <h2 className="font-display text-lg sm:text-xl font-extrabold text-[#1E293B]">
+                      {group.themeTitle.replace(/^Chủ đề \d+:\s*/, '')}
+                    </h2>
+                  </div>
+                  <span className="text-xs sm:text-sm font-extrabold text-[#047857] tabular-nums">
+                    Hoàn thành {groupDone}/{group.lessons.length} bài
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  {group.lessons.map((lesson) => {
+                    const stat = progress.scienceStats?.[lesson.id];
+                    const stars = stat?.stars ?? 0;
+                    const bestCompleted = stat?.completedQuestions ?? 0;
+                    const totalQ = lesson.questions.length;
+                    const pct =
+                      totalQ > 0 ? Math.round((bestCompleted / totalQ) * 100) : 0;
+                    const hasVoice = lesson.questions.some(
+                      (q) => q.type === 'open-voice'
+                    );
+
+                    return (
+                      <article
+                        key={lesson.id}
+                        className={`relative bg-white/95 border-2 ${
+                          isReviewTab
+                            ? 'border-[#99F6E4] hover:border-[#0D9488]'
+                            : 'border-[#A7F3D0] hover:border-[#10B981]'
+                        } rounded-[26px] p-5 sm:p-6 shadow-[0_8px_24px_rgba(5,150,105,0.1)] flex flex-col justify-between gap-4 transition-all`}
+                      >
+                        {profile.theme === 'girl' && (
+                          <PinkRibbonBow className="w-9 h-8 absolute -top-3 -right-2" />
+                        )}
+
+                        <div className="space-y-3">
+                          <div className="flex items-center gap-3.5 pr-4">
+                            <div
+                              className={`w-14 h-14 shrink-0 rounded-full border-2 flex items-center justify-center text-2xl shadow-inner ${
+                                isReviewTab
+                                  ? 'bg-[#F0FDFA] border-[#99F6E4]'
+                                  : 'bg-[#ECFDF5] border-[#A7F3D0]'
+                              }`}
+                              aria-hidden="true"
+                            >
+                              {lesson.symbol}
+                            </div>
+
+                            <div className="min-w-0 flex-1 space-y-0.5">
+                              <p className="text-xs sm:text-sm font-bold text-[#047857]">
+                                {lesson.badge} · {lesson.sourcePages}
+                              </p>
+                              <h3 className="text-[18px] sm:text-[19px] font-extrabold text-[#1E293B] leading-snug">
+                                {lesson.title}
+                              </h3>
+                              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                                <span className="inline-flex items-center gap-1 text-sm font-extrabold text-[#475569] tabular-nums">
+                                  <Star className="w-4 h-4 text-[#F59E0B] fill-[#F59E0B]" />
+                                  {stars}/3 sao
+                                </span>
+                                {stat && stat.sessionsCompleted > 0 && (
+                                  <span className="text-xs sm:text-sm font-bold text-[#059669] tabular-nums">
+                                    · {bestCompleted}/{totalQ} câu ({pct}%)
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+
+                          <p className="text-sm sm:text-[15px] font-semibold text-[#334155] leading-relaxed">
+                            {lesson.subtitle}
+                          </p>
+
+                          <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-bold text-[#64748B]">
+                            <span className="inline-flex items-center gap-1 text-[#047857]">
+                              <BookOpen className="w-4 h-4 text-[#10B981]" />
+                              {totalQ} hoạt động SGK
+                            </span>
+                            {hasVoice && (
+                              <span className="inline-flex items-center gap-1 text-[#0D9488]">
+                                · <Mic className="w-3.5 h-3.5" /> Có ghi âm
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="pt-2.5 border-t border-emerald-100">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              soundEngine.playClick();
+                              onStartScienceLesson(lesson);
+                            }}
+                            className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#10B981] to-[#059669] hover:from-[#059669] hover:to-[#047857] text-white font-extrabold text-[15px] shadow-[0_4px_12px_rgba(5,150,105,0.28)] inline-flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
+                          >
+                            <Play className="w-4 h-4 fill-white" />
+                            {stat && stat.sessionsCompleted > 0
+                              ? 'Ôn lại bài này'
+                              : 'Vào học ngay'}
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </section>
             );
           })}
         </div>

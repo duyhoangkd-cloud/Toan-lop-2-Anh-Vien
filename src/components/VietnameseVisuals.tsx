@@ -641,6 +641,233 @@ export const VietnameseVisual: React.FC<VietnameseVisualProps> = ({
           </svg>
         );
 
+      case 'cau-chuyen-bo-dua':
+        // Elderly father holding a tied bundle of chopsticks & single chopsticks with gold pouch
+        return (
+          <svg viewBox="0 0 360 180" className="w-full h-full" role="img" aria-label="Minh họa Câu chuyện bó đũa">
+            <rect width="360" height="180" rx="18" fill="#FEF3C7" />
+            <rect x="0" y="122" width="360" height="58" fill="#D97706" opacity="0.25" />
+            {/* Wooden table */}
+            <rect x="30" y="112" width="300" height="16" rx="6" fill="#92400E" />
+            <rect x="52" y="128" width="14" height="44" fill="#78350F" />
+            <rect x="294" y="128" width="14" height="44" fill="#78350F" />
+            {/* Kind elderly father */}
+            <circle cx="115" cy="58" r="20" fill="#FDE68A" stroke="#D97706" strokeWidth="1.5" />
+            <path d="M95 54 Q115 32 135 54 Z" fill="#E2E8F0" />
+            <circle cx="109" cy="57" r="2" fill="#334155" />
+            <circle cx="121" cy="57" r="2" fill="#334155" />
+            <path d="M108 66 Q115 72 122 66" stroke="#B45309" strokeWidth="2" fill="none" strokeLinecap="round" />
+            <path d="M103 74 Q115 86 127 74 Z" fill="#F8FAFC" />
+            <rect x="92" y="78" width="46" height="34" rx="14" fill="#3B82F6" />
+            {/* Tied bundle of chopsticks */}
+            <g transform="translate(168, 78) rotate(-8)">
+              <rect x="0" y="0" width="90" height="6" rx="3" fill="#B45309" />
+              <rect x="0" y="6" width="90" height="6" rx="3" fill="#D97706" />
+              <rect x="0" y="12" width="90" height="6" rx="3" fill="#92400E" />
+              <rect x="0" y="18" width="90" height="6" rx="3" fill="#B45309" />
+              {/* Red ribbon tie */}
+              <rect x="38" y="-2" width="12" height="28" rx="3" fill="#EF4444" />
+            </g>
+            {/* Money pouch on table */}
+            <ellipse cx="292" cy="96" rx="20" ry="18" fill="#F59E0B" stroke="#B45309" strokeWidth="2" />
+            <path d="M282 78 L302 78 L296 86 L288 86 Z" fill="#D97706" />
+            <line x1="280" y1="84" x2="304" y2="84" stroke="#EF4444" strokeWidth="3" />
+          </svg>
+        );
+
+      case 'chim-hai-au':
+        // Friendly white seagull perched on a coastal rock greeting two seabirds by ocean waves
+        return (
+          <svg viewBox="0 0 360 180" className="w-full h-full" role="img" aria-label="Minh họa chim hải âu trên biển">
+            <rect width="360" height="180" rx="18" fill="#E0F2FE" />
+            <circle cx="308" cy="36" r="20" fill="#FDE047" />
+            <ellipse cx="94" cy="34" rx="26" ry="11" fill="#FFFFFF" opacity="0.9" />
+            <ellipse cx="212" cy="42" rx="22" ry="9" fill="#FFFFFF" opacity="0.85" />
+            {/* Ocean */}
+            <rect x="0" y="106" width="360" height="74" fill="#38BDF8" />
+            <path d="M18 128 Q58 118 98 128 T178 128 T258 128 T342 128" stroke="#E0F2FE" strokeWidth="3" fill="none" strokeLinecap="round" />
+            <path d="M36 150 Q80 140 124 150 T212 150 T300 150" stroke="#BAE6FD" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+            {/* Coastal rock */}
+            <path d="M24 180 L48 112 Q115 96 176 118 L194 180 Z" fill="#64748B" />
+            <path d="M48 112 Q110 100 166 118 L152 140 L44 136 Z" fill="#94A3B8" />
+            {/* Cheerful white seagull */}
+            <ellipse cx="144" cy="96" rx="18" ry="12" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
+            <circle cx="134" cy="80" r="10" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
+            <polygon points="124,80 113,83 124,86" fill="#F97316" />
+            <circle cx="131" cy="78" r="2" fill="#1E293B" />
+            <path d="M138 92 Q154 88 166 96 L154 104 Z" fill="#94A3B8" />
+            <line x1="140" y1="108" x2="138" y2="118" stroke="#F97316" strokeWidth="2.5" />
+            <line x1="148" y1="108" x2="150" y2="118" stroke="#F97316" strokeWidth="2.5" />
+            {/* Two listening sea birds on left rock */}
+            <ellipse cx="78" cy="100" rx="13" ry="9" fill="#0284C7" />
+            <circle cx="86" cy="88" r="7" fill="#0284C7" />
+            <polygon points="92,88 102,90 92,92" fill="#F59E0B" />
+            <ellipse cx="102" cy="104" rx="11" ry="7" fill="#334155" />
+            <circle cx="108" cy="94" r="6" fill="#334155" />
+          </svg>
+        );
+
+      case 'cho-tet-to-he':
+        // Split illustration: Left = Tet kumquat & peach blossom market; Right = artisan shaping colorful to he
+        return (
+          <svg viewBox="0 0 360 180" className="w-full h-full" role="img" aria-label="Minh họa chợ hoa Tết và nặn tò he">
+            <rect width="360" height="180" rx="18" fill="#FFF7ED" />
+            {/* Left panel: Tet market */}
+            <rect x="10" y="12" width="166" height="156" rx="14" fill="#FEF3C7" stroke="#FDBA74" strokeWidth="2" />
+            {/* Kumquat tree */}
+            <rect x="46" y="122" width="32" height="24" rx="4" fill="#B45309" />
+            <circle cx="62" cy="94" r="28" fill="#16A34A" />
+            <circle cx="52" cy="86" r="5" fill="#F97316" />
+            <circle cx="72" cy="90" r="5" fill="#FB923C" />
+            <circle cx="60" cy="104" r="5" fill="#F97316" />
+            <circle cx="48" cy="102" r="4.5" fill="#FACC15" />
+            {/* Peach blossom branch & lanterns */}
+            <path d="M110 146 L124 88 L156 64" stroke="#78350F" strokeWidth="4" fill="none" strokeLinecap="round" />
+            <circle cx="128" cy="78" r="7" fill="#F472B6" />
+            <circle cx="144" cy="68" r="8" fill="#EC4899" />
+            <circle cx="152" cy="84" r="7" fill="#F9A8D4" />
+            <circle cx="38" cy="34" r="10" fill="#EF4444" />
+            <circle cx="70" cy="32" r="9" fill="#EF4444" />
+            {/* Right panel: Artisan shaping clay figurines */}
+            <rect x="184" y="12" width="166" height="156" rx="14" fill="#ECFDF5" stroke="#6EE7B7" strokeWidth="2" />
+            {/* Artisan */}
+            <circle cx="268" cy="58" r="16" fill="#FDE68A" />
+            <path d="M252 54 Q268 38 284 54 Z" fill="#CBD5E1" />
+            <rect x="248" y="76" width="40" height="32" rx="10" fill="#FFFFFF" stroke="#94A3B8" strokeWidth="1.5" />
+            {/* Work table with colorful clay balls */}
+            <rect x="218" y="108" width="100" height="14" rx="5" fill="#B45309" />
+            <circle cx="240" cy="102" r="6" fill="#EF4444" />
+            <circle cx="256" cy="102" r="6" fill="#FACC15" />
+            <circle cx="272" cy="102" r="6" fill="#22C55E" />
+            <circle cx="288" cy="102" r="6" fill="#EC4899" />
+            {/* Happy kids watching */}
+            <circle cx="210" cy="134" r="12" fill="#FDE68A" />
+            <rect x="200" y="146" width="20" height="20" rx="6" fill="#F472B6" />
+            <circle cx="324" cy="134" r="12" fill="#FDE68A" />
+            <rect x="314" y="146" width="20" height="20" rx="6" fill="#38BDF8" />
+          </svg>
+        );
+
+      case 'bien-xom-mien':
+        // Three numbered landscape scenes for iên / yên fill-in (zero answer words)
+        return (
+          <svg viewBox="0 0 360 140" className="w-full h-full" role="img" aria-label="Minh họa 3 cảnh thiên nhiên">
+            <rect width="360" height="140" rx="18" fill="#F8FAFC" />
+            {/* 1. Vast ocean */}
+            <rect x="10" y="12" width="108" height="116" rx="12" fill="#BAE6FD" stroke="#38BDF8" strokeWidth="2" />
+            <rect x="10" y="64" width="108" height="64" rx="10" fill="#0284C7" />
+            <path d="M20 82 Q44 74 68 82 T108 82" stroke="#E0F2FE" strokeWidth="2.5" fill="none" />
+            <path d="M24 102 Q52 94 80 102 T108 102" stroke="#BAE6FD" strokeWidth="2" fill="none" />
+            <polygon points="56,56 76,56 72,64 60,64" fill="#FFFFFF" />
+            <circle cx="26" cy="28" r="10" fill="#0284C7" />
+            <text x="26" y="32" textAnchor="middle" fontSize="11" fontWeight="800" fill="#FFFFFF">1</text>
+
+            {/* 2. Peaceful village */}
+            <rect x="126" y="12" width="108" height="116" rx="12" fill="#ECFDF5" stroke="#34D399" strokeWidth="2" />
+            <rect x="126" y="84" width="108" height="44" rx="10" fill="#86EFAC" />
+            {/* Village gate & red roofs */}
+            <rect x="158" y="66" width="44" height="36" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.5" />
+            <polygon points="152,66 180,46 208,66" fill="#EF4444" />
+            <rect x="172" y="80" width="16" height="22" rx="8" fill="#92400E" />
+            <circle cx="144" cy="76" r="12" fill="#22C55E" />
+            <circle cx="216" cy="78" r="11" fill="#16A34A" />
+            <circle cx="142" cy="28" r="10" fill="#059669" />
+            <text x="142" y="32" textAnchor="middle" fontSize="11" fontWeight="800" fill="#FFFFFF">2</text>
+
+            {/* 3. Mountain terraced fields */}
+            <rect x="242" y="12" width="108" height="116" rx="12" fill="#E0F2FE" stroke="#60A5FA" strokeWidth="2" />
+            <path d="M242 92 Q272 48 300 72 Q328 42 350 78 L350 128 L242 128 Z" fill="#22C55E" />
+            <path d="M250 100 Q296 86 344 102" stroke="#BBF7D0" strokeWidth="2.5" fill="none" />
+            <path d="M250 112 Q296 98 344 114" stroke="#86EFAC" strokeWidth="2.5" fill="none" />
+            <path d="M256 122 Q296 112 340 124" stroke="#DCFCE7" strokeWidth="2.5" fill="none" />
+            <circle cx="258" cy="28" r="10" fill="#2563EB" />
+            <text x="258" y="32" textAnchor="middle" fontSize="11" fontWeight="800" fill="#FFFFFF">3</text>
+          </svg>
+        );
+
+      case 'ga-me-dan-con':
+        // Four numbered frames: mother hen & chicks from dawn to noon
+        return (
+          <svg viewBox="0 0 360 190" className="w-full h-full" role="img" aria-label="Minh họa 4 tranh gà mẹ và đàn con">
+            <rect width="360" height="190" rx="18" fill="#FEFCE8" />
+            {/* Frame 1: Sunrise by coop */}
+            <rect x="10" y="10" width="166" height="80" rx="12" fill="#E0F2FE" stroke="#FBBF24" strokeWidth="2" />
+            <rect x="10" y="60" width="166" height="30" rx="10" fill="#86EFAC" />
+            <circle cx="96" cy="28" r="10" fill="#F97316" />
+            <rect x="122" y="38" width="40" height="32" fill="#D97706" />
+            <polygon points="116,38 142,20 168,38" fill="#92400E" />
+            <ellipse cx="92" cy="68" rx="12" ry="8" fill="#B45309" />
+            <circle cx="74" cy="74" r="4.5" fill="#FACC15" />
+            <circle cx="110" cy="74" r="4.5" fill="#FACC15" />
+            <circle cx="24" cy="24" r="9" fill="#EA580C" />
+            <text x="24" y="28" textAnchor="middle" fontSize="10" fontWeight="800" fill="#FFFFFF">1</text>
+
+            {/* Frame 2: Playing on grass */}
+            <rect x="184" y="10" width="166" height="80" rx="12" fill="#ECFDF5" stroke="#34D399" strokeWidth="2" />
+            <rect x="184" y="58" width="166" height="32" rx="10" fill="#4ADE80" />
+            <ellipse cx="290" cy="64" rx="18" ry="12" fill="#B45309" />
+            <circle cx="278" cy="50" r="8" fill="#B45309" />
+            <circle cx="292" cy="48" r="5" fill="#FDE047" />
+            <circle cx="232" cy="66" r="5.5" fill="#FDE047" />
+            <circle cx="252" cy="72" r="5.5" fill="#FACC15" />
+            <circle cx="322" cy="72" r="5.5" fill="#FDE047" />
+            <circle cx="198" cy="24" r="9" fill="#059669" />
+            <text x="198" y="28" textAnchor="middle" fontSize="10" fontWeight="800" fill="#FFFFFF">2</text>
+
+            {/* Frame 3: Looking for food */}
+            <rect x="10" y="100" width="166" height="80" rx="12" fill="#F0FDF4" stroke="#22C55E" strokeWidth="2" />
+            <rect x="10" y="148" width="166" height="32" rx="10" fill="#86EFAC" />
+            <ellipse cx="94" cy="148" rx="18" ry="12" fill="#B45309" />
+            <circle cx="110" cy="142" r="8" fill="#B45309" />
+            <path d="M118 144 Q124 148 128 144" stroke="#16A34A" strokeWidth="3" fill="none" />
+            <circle cx="58" cy="160" r="5.5" fill="#FACC15" />
+            <circle cx="76" cy="164" r="5.5" fill="#FDE047" />
+            <circle cx="136" cy="160" r="5.5" fill="#FACC15" />
+            <circle cx="24" cy="114" r="9" fill="#16A34A" />
+            <text x="24" y="118" textAnchor="middle" fontSize="10" fontWeight="800" fill="#FFFFFF">3</text>
+
+            {/* Frame 4: Noon rest under giant leaf */}
+            <rect x="184" y="100" width="166" height="80" rx="12" fill="#FEF3C7" stroke="#F59E0B" strokeWidth="2" />
+            <path d="M236 122 Q290 96 336 130 Q292 150 236 122 Z" fill="#16A34A" />
+            <ellipse cx="268" cy="154" rx="26" ry="15" fill="#B45309" />
+            <circle cx="268" cy="134" r="9" fill="#B45309" />
+            <circle cx="246" cy="164" r="5.5" fill="#FDE047" />
+            <circle cx="260" cy="166" r="5.5" fill="#FACC15" />
+            <circle cx="276" cy="166" r="5.5" fill="#FDE047" />
+            <circle cx="290" cy="164" r="5.5" fill="#FACC15" />
+            <circle cx="198" cy="114" r="9" fill="#D97706" />
+            <text x="198" y="118" textAnchor="middle" fontSize="10" fontWeight="800" fill="#FFFFFF">4</text>
+          </svg>
+        );
+
+      case 'co-va-lua':
+        // Bright golden rice field beside green wild grass under warm sun
+        return (
+          <svg viewBox="0 0 360 180" className="w-full h-full" role="img" aria-label="Minh họa Cỏ và lúa">
+            <rect width="360" height="180" rx="18" fill="#E0F2FE" />
+            <circle cx="304" cy="36" r="22" fill="#FACC15" />
+            <ellipse cx="88" cy="34" rx="28" ry="12" fill="#FFFFFF" opacity="0.9" />
+            {/* Left half: wild green grass */}
+            <rect x="0" y="114" width="160" height="66" fill="#D6D3D1" />
+            <path d="M28 134 Q20 100 34 86 Q34 112 44 134" fill="#22C55E" />
+            <path d="M56 138 Q66 96 82 90 Q70 116 74 138" fill="#16A34A" />
+            <path d="M98 136 Q90 104 106 94 Q108 118 116 136" fill="#4ADE80" />
+            <circle cx="34" cy="96" r="3" fill="#E0F2FE" />
+            <circle cx="78" cy="100" r="3" fill="#E0F2FE" />
+            {/* Right half: golden ripe rice field */}
+            <rect x="160" y="106" width="200" height="74" fill="#FDE047" />
+            <rect x="160" y="136" width="200" height="44" fill="#EAB308" />
+            {/* Golden drooping rice ears */}
+            {[186, 218, 250, 282, 314].map((x) => (
+              <g key={x}>
+                <path d={`M${x} 148 Q${x - 4} 102 ${x + 12} 84`} stroke="#65A30D" strokeWidth="3" fill="none" />
+                <ellipse cx={x + 14} cy="86" rx="8" ry="4" transform={`rotate(25 ${x + 14} 86)`} fill="#F59E0B" />
+                <ellipse cx={x + 8} cy="92" rx="7" ry="3.5" transform={`rotate(20 ${x + 8} 92)`} fill="#FACC15" />
+              </g>
+            ))}
+          </svg>
+        );
+
       default:
         return null;
     }

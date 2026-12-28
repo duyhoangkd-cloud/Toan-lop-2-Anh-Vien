@@ -6,9 +6,12 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Clock,
   Eye,
   EyeOff,
   HelpCircle,
+  Pause,
+  Play,
   RotateCcw,
   Sparkles,
   Star,
@@ -88,7 +91,14 @@ export const VietnameseSession: React.FC<VietnameseSessionProps> = ({
   onExit,
   onCompleteUnit,
 }) => {
-  const { childName, titledChildName, themeConfig, t } = usePersonalization();
+  const { profile, childName, titledChildName, themeConfig, t } = usePersonalization();
+  const isMockExam =
+    unit.category === 'exam-1' ||
+    unit.category === 'exam-2' ||
+    Boolean(unit.examDurationMinutes);
+  const initialExamSeconds = (unit.examDurationMinutes ?? 35) * 60;
+  const [examSecondsLeft, setExamSecondsLeft] = useState<number>(initialExamSeconds);
+  const [examPaused, setExamPaused] = useState<boolean>(false);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [showPassage, setShowPassage] = useState(Boolean(unit.passage));
   const [isSpeakingText, setIsSpeakingText] = useState(false);
@@ -148,6 +158,22 @@ export const VietnameseSession: React.FC<VietnameseSessionProps> = ({
     setSelectedSortWord(null);
     stopSpeaking();
   }, [currentIdx]);
+
+  // Countdown timer for mock exam mode (e.g. 35 minutes)
+  useEffect(() => {
+    if (!isMockExam || examPaused || summaryResult) return;
+    if (examSecondsLeft <= 0) return;
+    const timer = window.setInterval(() => {
+      setExamSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [isMockExam, examPaused, summaryResult, examSecondsLeft]);
+
+  const formattedExamClock = useMemo(() => {
+    const mins = Math.floor(examSecondsLeft / 60);
+    const secs = examSecondsLeft % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }, [examSecondsLeft]);
 
   const speakVietnamese = (text: string, rate = 0.9) => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
@@ -357,11 +383,17 @@ export const VietnameseSession: React.FC<VietnameseSessionProps> = ({
 
   // --- SUMMARY SCREEN ---
   if (summaryResult) {
+    const scoreTen =
+      summaryResult.totalCount > 0
+        ? Math.round((summaryResult.completedCount / summaryResult.totalCount) * 100) / 10
+        : 0;
     return (
       <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8 animate-pop">
         <FireworksOverlay active mode="full" />
         <div className={`relative bg-white/95 border-2 ${themeConfig.softBorder} rounded-[32px] p-6 sm:p-8 shadow-lg text-center space-y-6`}>
-          <PinkRibbonBow className="w-12 h-10 absolute -top-4 right-5" />
+          {profile.theme === 'girl' && (
+            <PinkRibbonBow className="w-12 h-10 absolute -top-4 right-5" />
+          )}
 
           <div className={`w-28 h-28 mx-auto rounded-3xl ${themeConfig.softBg} border-2 ${themeConfig.softBorder} p-2`}>
             <CompanionAvatar
@@ -375,7 +407,8 @@ export const VietnameseSession: React.FC<VietnameseSessionProps> = ({
               Chúc mừng {titledChildName}!
             </h2>
             <p className="text-base font-semibold text-[#5E4357]">
-              Con đã hoàn thành bài học <span className={`font-extrabold ${themeConfig.accentText}`}>{unit.title}</span>!
+              Con đã hoàn thành {isMockExam ? 'đề thi thử' : 'bài học'}{' '}
+              <span className={`font-extrabold ${themeConfig.accentText}`}>{unit.title}</span>!
             </p>
           </div>
 
@@ -393,13 +426,25 @@ export const VietnameseSession: React.FC<VietnameseSessionProps> = ({
             ))}
           </div>
 
-          <div className="grid grid-cols-2 gap-3 max-w-md mx-auto">
+          <div
+            className={`grid ${
+              isMockExam ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2'
+            } gap-3 max-w-lg mx-auto`}
+          >
             <div className="rounded-2xl bg-[#FFF5F8] border border-[#FBCFE8] p-4">
               <p className="text-xs font-bold text-[#7A5670]">Số câu hoàn thành</p>
               <p className="text-2xl font-extrabold text-[#BE185D] tabular-nums mt-1">
                 {summaryResult.completedCount}/{summaryResult.totalCount}
               </p>
             </div>
+            {isMockExam && (
+              <div className="rounded-2xl bg-[#ECFDF5] border border-[#6EE7B7] p-4">
+                <p className="text-xs font-bold text-[#047857]">Điểm quy đổi</p>
+                <p className="text-2xl font-extrabold text-[#059669] tabular-nums mt-1">
+                  {scoreTen}/10
+                </p>
+              </div>
+            )}
             <div className="rounded-2xl bg-[#FEF9C3] border border-[#FDE047] p-4">
               <p className="text-xs font-bold text-[#92400E]">Sao thưởng nhận được</p>
               <p className="text-2xl font-extrabold text-[#B45309] tabular-nums mt-1">
@@ -479,7 +524,7 @@ export const VietnameseSession: React.FC<VietnameseSessionProps> = ({
 
       {/* UNIT HEADER STRIP */}
       <section className="rounded-3xl bg-gradient-to-r from-[#F472B6] via-[#EC4899] to-[#DB2777] text-white p-4 sm:p-5 shadow-[0_8px_24px_rgba(236,72,153,0.2)] flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-0.5">
+        <div className="space-y-0.5 min-w-0">
           <p className="text-xs sm:text-sm font-bold text-white/90">
             {unit.badge} · {unit.sourceLabel}
           </p>
@@ -487,8 +532,38 @@ export const VietnameseSession: React.FC<VietnameseSessionProps> = ({
             {unit.title}
           </h1>
         </div>
-        <div className="text-sm font-extrabold bg-white/20 border border-white/30 rounded-xl px-3.5 py-1.5 tabular-nums">
-          Câu {currentIdx + 1} / {totalCount}
+        <div className="flex flex-wrap items-center gap-2">
+          {isMockExam && (
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                setExamPaused((p) => !p);
+              }}
+              title={examPaused ? 'Tiếp tục đếm giờ' : 'Tạm dừng đồng hồ thi thử'}
+              className={`inline-flex items-center gap-1.5 text-sm font-extrabold rounded-xl px-3 py-1.5 border tabular-nums transition-colors ${
+                examSecondsLeft === 0
+                  ? 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]'
+                  : examSecondsLeft <= 300
+                  ? 'bg-[#FFF1F2] text-[#BE123C] border-[#FDA4AF]'
+                  : 'bg-white/20 hover:bg-white/30 text-white border-white/35'
+              }`}
+            >
+              <Clock className="w-4 h-4" />
+              <span>
+                {examSecondsLeft === 0 ? 'Hết giờ' : formattedExamClock}
+              </span>
+              {examSecondsLeft > 0 &&
+                (examPaused ? (
+                  <Play className="w-3.5 h-3.5 fill-current" />
+                ) : (
+                  <Pause className="w-3.5 h-3.5" />
+                ))}
+            </button>
+          )}
+          <div className="text-sm font-extrabold bg-white/20 border border-white/30 rounded-xl px-3.5 py-1.5 tabular-nums">
+            Câu {currentIdx + 1} / {totalCount}
+          </div>
         </div>
       </section>
 
@@ -589,7 +664,9 @@ export const VietnameseSession: React.FC<VietnameseSessionProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* QUESTION CARD */}
         <article className="lg:col-span-8 relative bg-white/95 border-2 border-[#F8C8DC] rounded-[28px] p-5 sm:p-7 shadow-[0_10px_28px_rgba(244,114,182,0.12)] space-y-5">
-          <PinkRibbonBow className="w-10 h-9 absolute -top-3.5 -right-2" />
+          {profile.theme === 'girl' && (
+            <PinkRibbonBow className="w-10 h-9 absolute -top-3.5 -right-2" />
+          )}
 
           {/* Section & Number Header */}
           <div className="space-y-1.5 pr-6">
@@ -601,7 +678,7 @@ export const VietnameseSession: React.FC<VietnameseSessionProps> = ({
               {renderFormattedText(question.prompt)}
             </h3>
             {question.excerpt && (
-              <div className="mt-2 rounded-2xl bg-[#FFF5F8] border border-[#FBCFE8] px-4 py-3 text-base sm:text-lg font-semibold text-[#3B2335]">
+              <div className="mt-2 rounded-2xl bg-[#FFF5F8] border border-[#FBCFE8] px-4 py-3 text-base sm:text-lg font-semibold text-[#3B2335] whitespace-pre-line leading-relaxed">
                 {renderFormattedText(question.excerpt)}
               </div>
             )}
@@ -1036,7 +1113,7 @@ export const VietnameseSession: React.FC<VietnameseSessionProps> = ({
                   (item) => Boolean(groupSortAnswers[question.id]?.[item.text])
                 ) && (
                   <span className="text-sm font-bold text-[#059669]">
-                    Ánh Viên đã xếp hết tất cả các từ vào 2 nhóm rồi!
+                    {childName} đã xếp hết tất cả các từ vào 2 nhóm rồi!
                   </span>
                 )}
               </div>
@@ -1275,7 +1352,7 @@ export const VietnameseSession: React.FC<VietnameseSessionProps> = ({
 
               <div className="space-y-1.5">
                 <label className="text-xs sm:text-sm font-bold text-[#7A5670] block">
-                  Ánh Viên có thể viết ra vở ô li hoặc gõ luyện chính tả tại đây:
+                  {childName} có thể viết ra vở ô li hoặc gõ luyện chính tả tại đây:
                 </label>
                 <textarea
                   rows={5}

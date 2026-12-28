@@ -170,12 +170,15 @@ export const VoiceTextarea: React.FC<VoiceTextareaProps> = ({
         // Commit any final + trailing interim text permanently into the textarea (NEVER clear!)
         const committed = joinTranscriptParts(
           baseTextRef.current,
-          finalChunkRef.current || latestInterimRef.current
+          finalChunkRef.current,
+          latestInterimRef.current
         );
         if (committed) {
           onChangeRef.current(committed);
           baseTextRef.current = committed;
         }
+        finalChunkRef.current = '';
+        latestInterimRef.current = '';
         setIsRecording(false);
         recognitionRef.current = null;
       };

@@ -15,6 +15,7 @@ import { HERO_BANNER_IMAGE } from '../data/curriculum';
 import { computeCombinedMathProgress } from '../data/mathHK2';
 import { computeVietnamesePercent } from '../data/vietnamese';
 import { computeEnglishPercent } from '../data/english';
+import { computeSciencePercent } from '../data/science';
 import { SUBJECT_LIST, SubjectId } from '../data/subjects';
 import { getThemedTitleBadges } from '../data/rewards';
 import { StreakTitlesBar } from './StreakTitlesBar';
@@ -50,6 +51,7 @@ export const HomeSubjectsView: React.FC<HomeSubjectsViewProps> = ({
   const mathPercent = mathProgress.percent;
   const vietnamesePercent = computeVietnamesePercent(progress);
   const englishPercent = computeEnglishPercent(progress);
+  const sciencePercent = computeSciencePercent(progress);
   const totalCompletedCastles = mathProgress.completedCastles;
   const totalMathCastles = mathProgress.totalCastles;
 
@@ -180,6 +182,8 @@ export const HomeSubjectsView: React.FC<HomeSubjectsViewProps> = ({
                 ? vietnamesePercent
                 : subject.id === 'english'
                 ? englishPercent
+                : subject.id === 'science'
+                ? sciencePercent
                 : 0;
             const isAdvanced = subject.id === 'advanced';
 

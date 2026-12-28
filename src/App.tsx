@@ -22,6 +22,7 @@ import {
   ParentVoucherItem,
   PlanetConfig,
   PlanetId,
+  ScienceLesson,
   SubjectSubTab,
   TitleBadgeId,
   VietnameseUnit,
@@ -38,6 +39,7 @@ import {
   recordMathHK2Result,
   recordMistakeReviewResult,
   recordPracticeResult,
+  recordScienceResult,
   recordVietnameseResult,
   redeemParentVoucher,
   saveProgress,
@@ -67,6 +69,7 @@ import { MistakeReviewConfig, PracticeSession } from './components/PracticeSessi
 import { MathHK2Session } from './components/MathHK2Session';
 import { VietnameseSession } from './components/VietnameseSession';
 import { EnglishSession } from './components/EnglishSession';
+import { ScienceSession } from './components/ScienceSession';
 import { DinoCollectionView } from './components/DinoCollectionView';
 import { ProgressView } from './components/ProgressView';
 import { StickerArt } from './components/StickerArt';
@@ -131,6 +134,7 @@ function AppShell() {
   } | null>(null);
   const [activeVietnameseUnit, setActiveVietnameseUnit] = useState<VietnameseUnit | null>(null);
   const [activeEnglishUnit, setActiveEnglishUnit] = useState<EnglishUnit | null>(null);
+  const [activeScienceLesson, setActiveScienceLesson] = useState<ScienceLesson | null>(null);
   const [audioMenuOpen, setAudioMenuOpen] = useState<boolean>(false);
   const audioMenuRef = useRef<HTMLDivElement | null>(null);
 
@@ -246,6 +250,7 @@ function AppShell() {
     setActiveMathHK2(null);
     setActiveVietnameseUnit(null);
     setActiveEnglishUnit(null);
+    setActiveScienceLesson(null);
     setIsMathExamRunning(false);
     setSelectedSubject(null);
     setSelectedSubjectTab(null);
@@ -266,6 +271,7 @@ function AppShell() {
     setActiveMathHK2(null);
     setActiveVietnameseUnit(null);
     setActiveEnglishUnit(null);
+    setActiveScienceLesson(null);
     setIsMathExamRunning(false);
     setActiveTab('map');
     setSelectedSubject('math');
@@ -277,6 +283,7 @@ function AppShell() {
     setActiveMathHK2(null);
     setActiveVietnameseUnit(null);
     setActiveEnglishUnit(null);
+    setActiveScienceLesson(null);
     setIsMathExamRunning(false);
     setActiveTab('map');
     setSelectedSubject('math');
@@ -292,6 +299,7 @@ function AppShell() {
     setActivePractice(null);
     setActiveVietnameseUnit(null);
     setActiveEnglishUnit(null);
+    setActiveScienceLesson(null);
     setIsMathExamRunning(false);
     setActiveTab('map');
     setSelectedSubject('math');
@@ -319,10 +327,11 @@ function AppShell() {
     setActivePractice(null);
     setActiveMathHK2(null);
     setActiveEnglishUnit(null);
+    setActiveScienceLesson(null);
     setIsMathExamRunning(false);
     setActiveTab('map');
     setSelectedSubject('vietnamese');
-    setSelectedSubjectTab(unit.term === 1 ? 'term-1' : 'term-2');
+    setSelectedSubjectTab(unit.category ?? (unit.term === 1 ? 'term-1' : 'term-2'));
     setActiveVietnameseUnit(unit);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -346,6 +355,7 @@ function AppShell() {
     setActivePractice(null);
     setActiveMathHK2(null);
     setActiveVietnameseUnit(null);
+    setActiveScienceLesson(null);
     setIsMathExamRunning(false);
     setActiveTab('map');
     setSelectedSubject('english');
@@ -369,12 +379,41 @@ function AppShell() {
     return { earnedStars, goldStarsAwarded };
   };
 
+  const handleStartScienceLesson = (lesson: ScienceLesson) => {
+    setActivePractice(null);
+    setActiveMathHK2(null);
+    setActiveVietnameseUnit(null);
+    setActiveEnglishUnit(null);
+    setIsMathExamRunning(false);
+    setActiveTab('map');
+    setSelectedSubject('science');
+    setSelectedSubjectTab(lesson.category);
+    setActiveScienceLesson(lesson);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleScienceComplete = (
+    lessonId: string,
+    completedCount: number,
+    totalCount: number
+  ) => {
+    const { next, earnedStars, goldStarsAwarded } = recordScienceResult(
+      progress,
+      lessonId,
+      completedCount,
+      totalCount
+    );
+    setProgress(next);
+    return { earnedStars, goldStarsAwarded };
+  };
+
   const handleStartMistakeReview = (
     title: string,
     targets: { planetId: PlanetId; topicTag: string }[]
   ) => {
     setActiveVietnameseUnit(null);
     setActiveEnglishUnit(null);
+    setActiveScienceLesson(null);
     setIsMathExamRunning(false);
     setActivePractice({
       mistakeReview: { title, targets },
@@ -510,6 +549,7 @@ function AppShell() {
     !activeMathHK2 &&
     !activeVietnameseUnit &&
     !activeEnglishUnit &&
+    !activeScienceLesson &&
     !isMathExamRunning;
 
   const BrandIcon =
@@ -554,6 +594,7 @@ function AppShell() {
                   !activeMathHK2 &&
                   !activeVietnameseUnit &&
                   !activeEnglishUnit &&
+                  !activeScienceLesson &&
                   activeTab === item.id;
                 return (
                   <button
@@ -720,7 +761,17 @@ function AppShell() {
 
         {/* MAIN CONTENT */}
         <main className={`flex-1 ${showMobileBottomNav ? 'pb-20 md:pb-10' : 'pb-10'}`}>
-          {activeEnglishUnit ? (
+          {activeScienceLesson ? (
+            <ScienceSession
+              key={activeScienceLesson.id}
+              lesson={activeScienceLesson}
+              onExit={() => {
+                setActiveScienceLesson(null);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onCompleteLesson={handleScienceComplete}
+            />
+          ) : activeEnglishUnit ? (
             <EnglishSession
               key={activeEnglishUnit.id}
               unit={activeEnglishUnit}
@@ -793,6 +844,7 @@ function AppShell() {
                 onStartMathHK2Castle={handleStartMathHK2Castle}
                 onStartVietnameseUnit={handleStartVietnameseUnit}
                 onStartEnglishUnit={handleStartEnglishUnit}
+                onStartScienceLesson={handleStartScienceLesson}
                 onFinishExam={handleExamFinish}
                 onStartMistakeReview={handleStartMistakeReview}
                 onExamRunningChange={setIsMathExamRunning}

@@ -530,6 +530,7 @@ export interface ButChiProgress {
   mathHK2Stats: Record<string, MathHK2SetStats>;
   vietnameseStats: Record<string, VietnameseUnitStats>;
   englishStats: Record<string, EnglishUnitStats>;
+  scienceStats: Record<string, ScienceLessonStats>;
   examHistory: ExamHistoryItem[];
   soundEnabled: boolean;
   musicEnabled: boolean;
@@ -567,7 +568,13 @@ export type VietnameseVisualId =
   | 'cham-soc-cay'
   | 'canh-dong-que'
   | 'truong-xanh-sach-dep'
-  | 'song-huong';
+  | 'song-huong'
+  | 'cau-chuyen-bo-dua'
+  | 'chim-hai-au'
+  | 'cho-tet-to-he'
+  | 'bien-xom-mien'
+  | 'ga-me-dan-con'
+  | 'co-va-lua';
 
 export interface VietnameseReadingPassage {
   title: string;
@@ -663,6 +670,10 @@ export interface VietnameseQuestion {
 export interface VietnameseUnit {
   id: string;
   term: 1 | 2;
+  /** Optional explicit sub-tab placement (defaults to term-1 / term-2) */
+  category?: SubjectSubTab;
+  /** Optional mock exam duration in minutes (shown when category is exam-1 / exam-2) */
+  examDurationMinutes?: number;
   order: number;
   badge: string;
   title: string;
@@ -1103,6 +1114,129 @@ export interface MathHK2SetStats {
   stars: number; // 0..3
   sessionsCompleted: number;
 }
+
+export type ScienceQuestionType =
+  | 'mcq'
+  | 'multi-select'
+  | 'true-false'
+  | 'match'
+  | 'fill-blanks'
+  | 'order'
+  | 'open-voice';
+
+export type ScienceVisualId =
+  | 'family-park'
+  | 'family-tree'
+  | 'family-care-situations'
+  | 'jobs-gallery'
+  | 'volunteer-work'
+  | 'food-poisoning'
+  | 'safe-storage'
+  | 'clean-house-steps'
+  | 'opening-day'
+  | 'book-festival'
+  | 'school-safety'
+  | 'school-hygiene'
+  | 'goods-shopping'
+  | 'transport-modes'
+  | 'traffic-signs'
+  | 'traffic-safety'
+  | 'traffic-sign-parts'
+  | 'plants-habitat'
+  | 'water-hyacinth-experiment'
+  | 'animals-habitat'
+  | 'animal-danger'
+  | 'env-protection'
+  | 'locomotor-system'
+  | 'arm-muscle-flex'
+  | 'posture-check'
+  | 'respiratory-system'
+  | 'respiratory-care'
+  | 'urinary-system'
+  | 'urinary-care'
+  | 'four-seasons'
+  | 'seasonal-clothes'
+  | 'natural-disasters'
+  | 'disaster-response';
+
+export interface ScienceTrueFalseRow {
+  id: string;
+  statement: string;
+  answer: 'T' | 'F';
+  explanation: string;
+}
+
+export interface ScienceMatchPair {
+  id: string;
+  left: string;
+  right: string;
+}
+
+export interface ScienceFillBlankItem {
+  id: string;
+  before: string;
+  after: string;
+  acceptedAnswers: string[];
+  displayAnswer: string;
+  options?: string[];
+  placeholder?: string;
+}
+
+export interface ScienceQuestion {
+  id: string;
+  activityLabel: string;
+  type: ScienceQuestionType;
+  prompt: string;
+  contextNote?: string;
+  visualId?: ScienceVisualId;
+  /** For mcq & multi-select */
+  options?: { key: string; text: string }[];
+  correctKeys?: string[];
+  /** For true-false (also supports Nên làm / Không nên, Có lợi / Gây hại, Đồng tình / Không đồng tình) */
+  tfTrueLabel?: string;
+  tfFalseLabel?: string;
+  tfRows?: ScienceTrueFalseRow[];
+  /** For match */
+  matchLeftTitle?: string;
+  matchRightTitle?: string;
+  matchPairs?: ScienceMatchPair[];
+  /** For fill-blanks */
+  wordBank?: string[];
+  blanks?: ScienceFillBlankItem[];
+  /** For order */
+  orderItems?: string[];
+  correctOrder?: string[];
+  orderDirectionLabel?: string;
+  /** For open-voice */
+  guidePrompts?: string[];
+  hint: string;
+  solution: string;
+}
+
+export interface ScienceLesson {
+  id: string;
+  category: 'term-1' | 'term-2' | 'review-1' | 'review-2';
+  themeNumber: number;
+  themeTitle: string;
+  lessonNumber: number;
+  order: number;
+  badge: string;
+  title: string;
+  subtitle: string;
+  symbol: string;
+  sourcePages: string;
+  sunNote: string;
+  keyPoints: string[];
+  questions: ScienceQuestion[];
+}
+
+export interface ScienceLessonStats {
+  completedQuestions: number;
+  totalQuestions: number;
+  stars: number; // 0..3
+  sessionsCompleted: number;
+}
+
 
 
 

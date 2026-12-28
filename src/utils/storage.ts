@@ -82,6 +82,7 @@ export const DEFAULT_PROGRESS: ButChiProgress = {
   mathHK2Stats: {},
   vietnameseStats: {},
   englishStats: {},
+  scienceStats: {},
   examHistory: [],
   soundEnabled: true,
   musicEnabled: true,
@@ -170,6 +171,10 @@ export function loadProgress(): ButChiProgress {
       englishStats:
         parsed.englishStats && typeof parsed.englishStats === 'object'
           ? parsed.englishStats
+          : {},
+      scienceStats:
+        parsed.scienceStats && typeof parsed.scienceStats === 'object'
+          ? parsed.scienceStats
           : {},
       unlockedDinos: Array.isArray(parsed.unlockedDinos) ? parsed.unlockedDinos : [],
       examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : [],
@@ -393,6 +398,49 @@ export function recordMathHK2Result(
       ...(prev.mathHK2Stats ?? {}),
       [castleId]: {
         bestCorrect: Math.max(existing.bestCorrect, correctCount),
+        totalQuestions,
+        stars: Math.max(existing.stars, earnedStars),
+        sessionsCompleted: existing.sessionsCompleted + 1,
+      },
+    },
+  });
+
+  saveProgress(next);
+  return { next, earnedStars, goldStarsAwarded };
+}
+
+export function recordScienceResult(
+  prev: ButChiProgress,
+  lessonId: string,
+  completedQuestions: number,
+  totalQuestions: number
+): {
+  next: ButChiProgress;
+  earnedStars: number;
+  goldStarsAwarded: number;
+} {
+  const ratio = totalQuestions > 0 ? completedQuestions / totalQuestions : 0;
+  const earnedStars = ratio >= 0.85 ? 3 : ratio >= 0.55 ? 2 : ratio >= 0.25 ? 1 : 0;
+  const goldStarsAwarded =
+    earnedStars === 3 ? 5 : earnedStars === 2 ? 3 : earnedStars === 1 ? 2 : 1;
+
+  const existing = prev.scienceStats?.[lessonId] ?? {
+    completedQuestions: 0,
+    totalQuestions,
+    stars: 0,
+    sessionsCompleted: 0,
+  };
+
+  const next = recordStudyDayActivity({
+    ...prev,
+    totalStars: prev.totalStars + goldStarsAwarded,
+    goldStars: prev.goldStars + goldStarsAwarded,
+    totalCorrect: prev.totalCorrect + completedQuestions,
+    totalAnswered: prev.totalAnswered + totalQuestions,
+    scienceStats: {
+      ...(prev.scienceStats ?? {}),
+      [lessonId]: {
+        completedQuestions: Math.max(existing.completedQuestions, completedQuestions),
         totalQuestions,
         stars: Math.max(existing.stars, earnedStars),
         sessionsCompleted: existing.sessionsCompleted + 1,
