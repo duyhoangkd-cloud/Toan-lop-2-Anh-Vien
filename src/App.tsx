@@ -14,6 +14,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import { Analytics } from '@vercel/analytics/react';
 import {
   ButChiProgress,
   CastleRoomItemId,
@@ -655,6 +656,7 @@ export default function App() {
         {/* OFFLINE MODE INDICATOR */}
         <OfflineIndicator />
       </div>
+      <Analytics />
     </OutfitProvider>
   );
 }
